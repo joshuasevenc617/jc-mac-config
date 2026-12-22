@@ -1,5 +1,16 @@
 # macOS settings. Trailing comments give the macOS default.
-{ username, ... }:
+{
+  lib,
+  pkgs,
+  username,
+  ...
+}:
+let
+  maxResolution = pkgs.runCommandCC "max-resolution" { } ''
+    mkdir -p $out/bin
+    $CC -Wall -o $out/bin/max-resolution ${./scripts/max-resolution.c} -framework CoreGraphics -framework CoreFoundation
+  '';
+in
 {
   system.defaults = {
     dock = {
@@ -107,5 +118,10 @@
     done
     launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
       /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+
+    # The built-in display only; external displays keep their own setting
+    echo >&2 "display resolution..."
+    launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- ${lib.getExe' maxResolution "max-resolution"} \
+      || echo >&2 "Could not change the display resolution"
   '';
 }
