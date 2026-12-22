@@ -21,7 +21,7 @@ If it fails part way, run it again. On a Mac that already has Homebrew software 
 | `mac check` | Only check that it builds, change nothing |
 | `mac undo` | Go back to the previous version (not Homebrew apps) |
 
-To add or remove software, open Claude Code in `~/jc-mac-config` and say what you want.
+To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say what you want.
 
 ## Files
 

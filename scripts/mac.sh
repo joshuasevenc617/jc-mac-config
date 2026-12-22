@@ -1,5 +1,5 @@
 # Manage the configuration of this Mac
-repo="$HOME/jc-mac-config"
+repo="$HOME/repos/jc-mac-config"
 
 apply() {
   sudo -H darwin-rebuild switch --impure --flake "$repo#mac"

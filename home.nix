@@ -18,7 +18,7 @@ let
     ];
   };
 
-  repo = "${config.home.homeDirectory}/jc-mac-config";
+  repo = "${config.home.homeDirectory}/repos/jc-mac-config";
 
   mac = pkgs.writeShellApplication {
     name = "mac";
