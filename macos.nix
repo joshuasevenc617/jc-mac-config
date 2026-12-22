@@ -80,6 +80,8 @@ in
 
     hitoolbox.AppleFnUsageType = "Change Input Source"; # the globe key switches input source, after a restart
 
+    CustomUserPreferences."com.apple.TextInputMenu".visible = true; # show the current input source in the menu bar
+
     # Input sources: U.S. and Simplified Pinyin
     # (the other two are the system emoji panel and press-and-hold accents)
     CustomUserPreferences."com.apple.HIToolbox".AppleEnabledInputSources = [
@@ -120,6 +122,9 @@ in
     done
     launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- \
       /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+
+    # macOS starts it again, and the menu bar then shows the input source
+    killall -qu ${username} TextInputMenuAgent || true
 
     # The built-in display only; external displays keep their own setting
     echo >&2 "display resolution..."
