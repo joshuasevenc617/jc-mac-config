@@ -64,7 +64,7 @@ sudo -H "$NIX" --extra-experimental-features "nix-command flakes" \
   run "$DIR#darwin-rebuild" -- switch --impure --flake "$DIR#mac"
 
 identity="$HOME/.config/git/identity"
-if [ ! -e "$identity" ] && [ -r /dev/tty ]; then
+if [ ! -e "$identity" ] && { true </dev/tty; } 2>/dev/null; then
   say "Name and email for Git commits (kept on this Mac only)"
   read -r -p "Name: " name </dev/tty
   read -r -p "Email: " email </dev/tty
