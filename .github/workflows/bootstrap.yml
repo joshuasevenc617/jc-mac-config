@@ -14,7 +14,8 @@ jobs:
       - name: Resolution helper
         run: |
           # The hosted display is not built in, so treat every display as built in here
-          clang -Wall -Werror '-DCGDisplayIsBuiltin(d)=((void)(d),1)' -o /tmp/max scripts/max-resolution.c -framework CoreGraphics -framework CoreFoundation
+          sed '/CGDisplayIsBuiltin/d' scripts/max-resolution.c > /tmp/max.c
+          clang -Wall -Werror -o /tmp/max /tmp/max.c -framework CoreGraphics -framework CoreFoundation
           system_profiler SPDisplaysDataType | tail -15
           echo "first run"; /tmp/max; echo "second run"; /tmp/max
           system_profiler SPDisplaysDataType | tail -15
