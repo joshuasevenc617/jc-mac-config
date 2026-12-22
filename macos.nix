@@ -74,9 +74,11 @@ in
       GloballyEnabled = false; # Stage Manager
       EnableTilingByEdgeDrag = false; # true, Rectangle handles this
       EnableTiledWindowMargins = false; # true, gaps between tiled windows
+      StandardHideWidgets = true; # false, no widgets on the desktop
+      StageManagerHideWidgets = true; # false
     };
 
-    hitoolbox.AppleFnUsageType = "Change Input Source"; # the globe key switches input source
+    hitoolbox.AppleFnUsageType = "Change Input Source"; # the globe key switches input source, after a restart
 
     # Input sources: U.S. and Simplified Pinyin
     # (the other two are the system emoji panel and press-and-hold accents)
