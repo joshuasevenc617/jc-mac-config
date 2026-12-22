@@ -4,7 +4,7 @@ if [ $# -eq 1 ]; then
   dir=$1
 else
   mkdir -p "$HOME/repos"
-  dir=$({ find "$HOME/repos" -mindepth 1 -maxdepth 1 -type d; echo "$HOME/jc-mac-config"; } | sort | fzf) || exit 0
+  dir=$(find "$HOME/repos" -mindepth 1 -maxdepth 1 -type d | sort | fzf) || exit 0
 fi
 
 name=$(basename "$dir" | tr '.: ' '___')

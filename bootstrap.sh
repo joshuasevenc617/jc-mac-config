@@ -1,9 +1,9 @@
 #!/bin/bash
-# Sets up a new Mac as described in ~/jc-mac-config. Safe to run again if it fails part way.
+# Sets up a new Mac as described in ~/repos/jc-mac-config. Safe to run again if it fails part way.
 set -euo pipefail
 
 REPO_URL="${MAC_CONFIG_REPO:-https://github.com/joshuasevenc617/jc-mac-config}"
-DIR="$HOME/jc-mac-config"
+DIR="$HOME/repos/jc-mac-config"
 MARKER="$HOME/.local/state/jc-mac-config/bootstrap-started"
 NIX=/nix/var/nix/profiles/default/bin/nix
 BREW=/opt/homebrew/bin/brew
