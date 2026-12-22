@@ -1,0 +1,33 @@
+# Tests the resolution helper and adopting a hand-installed Claude app on whichever Mac is free first
+name: parts
+on:
+  push:
+    branches: [test-bootstrap]
+permissions:
+  contents: read
+jobs:
+  parts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Resolution helper
+        run: |
+          # The hosted display is not built in, so treat every display as built in here
+          clang -Wall -Werror '-DCGDisplayIsBuiltin(d)=((void)(d),1)' -o /tmp/max scripts/max-resolution.c -framework CoreGraphics -framework CoreFoundation
+          system_profiler SPDisplaysDataType | tail -15
+          echo "first run"; /tmp/max; echo "second run"; /tmp/max
+          system_profiler SPDisplaysDataType | tail -15
+      - name: Claude installed by hand
+        if: always()
+        run: |
+          url=$(curl -fsSL https://formulae.brew.sh/api/cask/claude.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])')
+          curl -fsSL "$url" -o /tmp/claude.zip
+          ditto -xk /tmp/claude.zip /Applications
+          echo 'cask "claude"' > /tmp/Brewfile
+          brew bundle --file=/tmp/Brewfile
+          brew list --cask claude; ls -d /Applications/Claude.app
