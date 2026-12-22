@@ -1,4 +1,4 @@
-# 系统层：Nix、字体、sudo
+# System level: Nix, fonts, sudo
 { pkgs, username, ... }:
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -11,7 +11,7 @@
       "nix-command"
       "flakes"
     ];
-    # 每周清理一次旧版本
+    # Remove old versions once a week
     gc = {
       automatic = true;
       options = "--delete-older-than 30d";
@@ -24,19 +24,19 @@
     pkgs.nerd-fonts.jetbrains-mono
   ];
 
-  # sudo 用指纹确认，在 tmux 里也有效
+  # Touch ID for sudo, also inside tmux
   security.pam.services.sudo_local = {
     touchIdAuth = true;
     reattach = true;
   };
 
-  # zsh 的补全和提示符由 home.nix 负责
+  # home.nix handles zsh completion and the prompt
   programs.zsh = {
     enable = true;
     enableCompletion = false;
     promptInit = "";
   };
 
-  # 首次安装时的版本号，之后不要改
+  # Version at first install, do not change
   system.stateVersion = 6;
 }
