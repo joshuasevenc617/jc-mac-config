@@ -87,6 +87,7 @@ Done. What is left to do by hand:
      (https://apps.apple.com/app/id937984704)
   5. Open Rectangle, Thaw and Amphetamine once each and allow what they ask for
   6. Open Ghostty, run: gh auth login, then: claude
+  7. Restart the Mac: the fn key switches input source only after that
 
 Use the mac command to manage this config later. Run it alone to see how.
 EOF
