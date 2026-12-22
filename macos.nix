@@ -68,6 +68,7 @@
     hitoolbox.AppleFnUsageType = "Change Input Source"; # 地球键切换输入法
 
     # 输入法：美式英文和简体拼音
+    # （另外两项是系统自带的表情面板和长按选字）
     CustomUserPreferences."com.apple.HIToolbox".AppleEnabledInputSources = [
       {
         InputSourceKind = "Keyboard Layout";
@@ -82,6 +83,14 @@
         InputSourceKind = "Input Mode";
         "Bundle ID" = "com.apple.inputmethod.SCIM";
         "Input Mode" = "com.apple.inputmethod.SCIM.ITABC";
+      }
+      {
+        InputSourceKind = "Non Keyboard Input Method";
+        "Bundle ID" = "com.apple.CharacterPaletteIM";
+      }
+      {
+        InputSourceKind = "Non Keyboard Input Method";
+        "Bundle ID" = "com.apple.PressAndHold";
       }
     ];
   };

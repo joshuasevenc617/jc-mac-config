@@ -60,7 +60,7 @@ if [ ! -e /run/current-system ]; then
 fi
 
 say "应用配置（第一次要下载不少东西）"
-sudo "$NIX" --extra-experimental-features "nix-command flakes" \
+sudo -H "$NIX" --extra-experimental-features "nix-command flakes" \
   run "$DIR#darwin-rebuild" -- switch --impure --flake "$DIR#mac"
 
 identity="$HOME/.config/git/identity"

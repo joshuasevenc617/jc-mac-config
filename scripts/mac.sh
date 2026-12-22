@@ -2,7 +2,7 @@
 repo="$HOME/jc-mac-config"
 
 apply() {
-  sudo darwin-rebuild switch --impure --flake "$repo#mac"
+  sudo -H darwin-rebuild switch --impure --flake "$repo#mac"
 }
 
 case "${1:-}" in
