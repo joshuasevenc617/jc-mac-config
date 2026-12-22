@@ -8,6 +8,18 @@ let
     ];
     text = builtins.readFile ./scripts/tmux-sessionizer.sh;
   };
+
+  # Status bar: this fork looks different from the catppuccin plugin in nixpkgs
+  catppuccin = pkgs.tmuxPlugins.mkTmuxPlugin {
+    pluginName = "catppuccin";
+    version = "2023-04-17";
+    src = pkgs.fetchFromGitHub {
+      owner = "dreamsofcode-io";
+      repo = "catppuccin-tmux";
+      rev = "b4e0715356f820fc72ea8e8baf34f0f60e891718";
+      hash = "sha256-FJHM6LJkiAwxaLd5pnAoF3a7AE1ZqHWoCpUJE0ncCA8=";
+    };
+  };
 in
 {
   home.packages = [ sessionizer ];
@@ -25,12 +37,8 @@ in
 
     plugins = [
       {
-        plugin = pkgs.tmuxPlugins.dracula;
-        extraConfig = ''
-          set -g @dracula-plugins "git"
-          set -g @dracula-show-powerline true
-          set -g @dracula-show-left-icon session
-        '';
+        plugin = catppuccin;
+        extraConfig = "set -g @catppuccin_flavour mocha"; # or frappe, macchiato, latte
       }
       # Save by hand: prefix + Ctrl-S; restore: prefix + Ctrl-R
       pkgs.tmuxPlugins.resurrect
@@ -40,6 +48,7 @@ in
       set -ag terminal-features ",xterm-ghostty:RGB"
       set -g renumber-windows on
       set -g set-clipboard on
+      set -g window-status-current-style default # tmux underlines the current window otherwise
 
       # Splits keep the current directory
       unbind '"'
