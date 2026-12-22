@@ -29,7 +29,20 @@ jobs:
       - name: Bootstrap
         run: ALLOW_EXISTING=1 /bin/bash "$HOME/jc-mac-config/bootstrap.sh"
       - name: Second run
-        run: /bin/bash "$HOME/jc-mac-config/bootstrap.sh"
+        run: |
+          # A pseudo-terminal, so the name and email prompts run as on a real Mac
+          /usr/bin/expect <<'EOF'
+          set timeout 1200
+          spawn /bin/bash $env(HOME)/jc-mac-config/bootstrap.sh
+          expect "Git commits"
+          expect "Name: "
+          send "Test User\r"
+          expect "Email: "
+          send "test@example.com\r"
+          expect eof
+          exit [lindex [wait] 3]
+          EOF
+          grep -q "test@example.com" "$HOME/.config/git/identity"
       - name: Inspect
         if: always()
         run: |
