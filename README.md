@@ -37,4 +37,4 @@ To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say w
 
 ## Not in this repo
 
-Sign-ins, keys, names and email addresses stay out. Git's name and email live in `~/.config/git/identity` on each machine.
+Sign-ins, keys, names and email addresses stay out. Git's name and email live in `~/.config/git/identity` on each machine, and private environment variables can go in `~/.zshrc_private`, which zsh loads if it exists.

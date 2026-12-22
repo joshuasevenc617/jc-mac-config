@@ -26,6 +26,12 @@ let
   };
 
   zoxideInit = pkgs.runCommand "zoxide-init.zsh" { } "${lib.getExe pkgs.zoxide} init zsh > $out";
+
+  # The oh-my-zsh git aliases. The plugin runs git on every start to read its version, so fill that in at build time
+  gitAliases = pkgs.runCommand "git-aliases.zsh" { } ''
+    substitute ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/git/git.plugin.zsh $out \
+      --replace-fail '"''${''${(As: :)$(git version 2>/dev/null)}[3]}"' '${lib.getVersion config.programs.git.package}'
+  '';
 in
 {
   imports = [ ./tmux.nix ];
@@ -42,6 +48,7 @@ in
   ];
 
   home.sessionVariables.EDITOR = "nvim";
+  home.sessionPath = [ "$HOME/.local/bin" ];
 
   programs.git = {
     enable = true;
@@ -60,13 +67,28 @@ in
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    defaultKeymap = "emacs"; # EDITOR=nvim would otherwise switch zsh to vi keys
     history = {
       size = 50000;
       save = 50000;
-      ignoreDups = true;
+      ignoreAllDups = true;
+      saveNoDups = true;
+      findNoDups = true;
+      ignoreSpace = true;
       share = true;
     };
     shellAliases = {
+      ls = "ls --color";
+      l = "eza -l --icons --git";
+      la = "eza -l --icons --git -a";
+      lt = "eza --tree --level=2 --long --icons --git";
+      lta = "eza --tree --level=2 --long --icons --git -a";
+      c = "clear";
+      tm = "tmux";
+      ".." = "cd ..";
+      "..." = "cd ../..";
+      "...." = "cd ../../..";
+      nv = "nvim";
       vi = "nvim";
       vim = "nvim";
       lg = "lazygit";
@@ -107,6 +129,28 @@ in
         source ${pkgs.zsh-powerlevel10k}/share/zsh/themes/powerlevel10k/powerlevel10k.zsh-theme
         source ${./p10k.zsh}
         source ${zoxideInit}
+
+        # Aliases and Esc Esc for sudo from oh-my-zsh; shellAliases above win over these
+        git_current_branch() { command git branch --show-current }
+        source ${gitAliases}
+        source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/common-aliases/common-aliases.plugin.zsh
+        source ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/sudo/sudo.plugin.zsh
+
+        # Ctrl-P and Ctrl-N search history for what is already typed; Home and End
+        bindkey '^p' history-search-backward
+        bindkey '^n' history-search-forward
+        bindkey '^[[H' beginning-of-line
+        bindkey '^[[1~' beginning-of-line
+        bindkey '^[[F' end-of-line
+        bindkey '^[[4~' end-of-line
+
+        # Completion ignores case; fzf-tab shows the menu and previews folders
+        zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+        zstyle ':completion:*' menu no
+        zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'ls --color $realpath'
+
+        # Private environment variables stay on this machine, not in the repo
+        [[ -r ~/.zshrc_private ]] && source ~/.zshrc_private
       ''
     ];
   };
@@ -118,7 +162,7 @@ in
   };
   programs.eza = {
     enable = true;
-    icons = "auto";
+    enableZshIntegration = false; # the aliases are set above
   };
 
   # Homebrew installs the app itself; this only writes its config
