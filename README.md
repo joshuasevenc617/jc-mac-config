@@ -30,7 +30,7 @@ To add or remove software, open Claude Code in `~/jc-mac-config` and say what yo
 | `apps.nix` | GUI apps, Claude Code and Firefox extensions |
 | `home.nix` | Command line tools, zsh and Ghostty (fonts are switched here) |
 | `tmux.nix` | tmux |
-| `macos.nix` | Dock, Finder, trackpad, keyboard and other macOS settings |
+| `macos.nix` | Dock, Finder, trackpad, keyboard, display resolution and other macOS settings |
 | `p10k.zsh` | Prompt style |
 | `system.nix` | Fonts, Touch ID for sudo, Nix itself |
 | `nvim/` | The official AstroNvim template; own settings are in `lua/plugins/joshua.lua` |

@@ -26,6 +26,7 @@ in
       "1password"
       "ghostty"
       "tailscale-app"
+      "claude"
       "claude-code"
       "rectangle" # window snapping
       "thaw" # folds menu bar icons, needs macOS 27
