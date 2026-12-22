@@ -73,15 +73,20 @@ if [ ! -e "$identity" ] && [ -r /dev/tty ]; then
   git config --file "$identity" user.email "$email"
 fi
 
+if [ ! -d /Applications/Amphetamine.app ]; then
+  open "macappstore://apps.apple.com/app/id937984704" || true
+fi
+
 cat <<'EOF'
 
 Done. What is left to do by hand:
   1. Sign in to 1Password
   2. Sign in to Chrome (extensions sync by themselves) and Firefox
   3. Sign in to Tailscale and Word (one sign-in covers all of Office)
-  4. Open Rectangle, Thaw and Amphetamine once each and allow what they ask for
-     If Amphetamine is missing, sign in to the App Store and run: mac switch
-  5. Open Ghostty, run: gh auth login, then: claude
+  4. Get Amphetamine from the App Store page that just opened
+     (https://apps.apple.com/app/id937984704)
+  5. Open Rectangle, Thaw and Amphetamine once each and allow what they ask for
+  6. Open Ghostty, run: gh auth login, then: claude
 
 Use the mac command to manage this config later. Run it alone to see how.
 EOF

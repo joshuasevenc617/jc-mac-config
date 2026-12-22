@@ -4,7 +4,7 @@ Sets up any new Mac the same way with one command, using nix-darwin. Apple silic
 
 ## Install
 
-Sign in to the App Store, open the built-in Terminal and run:
+Open the built-in Terminal and run:
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/joshuasevenc617/jc-mac-config/main/bootstrap.sh)"

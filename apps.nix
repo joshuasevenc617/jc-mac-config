@@ -1,10 +1,5 @@
 # GUI apps (installed with Homebrew) and Firefox extensions
-{
-  lib,
-  pkgs,
-  username,
-  ...
-}:
+{ lib, ... }:
 let
   # These Office packages skip Microsoft's own updater, so `mac switch` and `mac update` keep them current
   office = name: {
@@ -41,12 +36,11 @@ in
     ];
   };
 
-  # Amphetamine is only on the App Store. Without an App Store sign-in, warn instead of failing the whole install
+  # Amphetamine is only on the App Store, and installing from there by script hangs
+  # without a sign-in, so this only gives a reminder
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if [ ! -d /Applications/Amphetamine.app ]; then
-      echo >&2 "Amphetamine..."
-      launchctl asuser "$(id -u -- ${username})" sudo --user=${username} -- ${lib.getExe pkgs.mas} get 937984704 \
-        || echo >&2 "Amphetamine was not installed: sign in to the App Store, then run mac switch"
+      echo >&2 "Amphetamine is missing. Get it from the App Store: https://apps.apple.com/app/id937984704"
     fi
   '';
 
