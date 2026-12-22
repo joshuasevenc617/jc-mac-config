@@ -14,4 +14,4 @@
 - Do not add `eval "$(tool init zsh)"` lines, which slow down every shell start. Generate the script at build time, as `home.nix` does for zoxide.
 - Values changed by hand in System Settings are overwritten by `macos.nix` at the next `mac switch`. Add them there to keep them.
 - Do not change either `stateVersion`.
-- Amphetamine comes from the App Store through the script at the end of `apps.nix`, and is skipped without an App Store sign-in.
+- Amphetamine is installed by hand from the App Store; `apps.nix` only reminds. Do not automate it with `mas`: it hangs forever without an App Store sign-in.
