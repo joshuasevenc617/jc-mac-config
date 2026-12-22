@@ -38,6 +38,7 @@ in
 
   home.packages = [
     mac
+    pkgs.gh # not programs.gh: it makes config.yml read-only, and gh auth login then fails
     pkgs.neovim
     pkgs.tree-sitter # AstroNvim compiles syntax parsers with it
     pkgs.ripgrep
@@ -56,12 +57,18 @@ in
       init.defaultBranch = "main";
       pull.rebase = true;
       push.autoSetupRemote = true;
+      # Git signs in to GitHub through gh. The leading ! is how gh recognizes its own helper
+      credential = lib.genAttrs [ "https://github.com" "https://gist.github.com" ] (_: {
+        helper = [
+          ""
+          "!${lib.getExe pkgs.gh} auth git-credential"
+        ];
+      });
     };
     # Name and email stay on this machine, not in the repo
     includes = [ { path = "~/.config/git/identity"; } ];
     ignores = [ ".DS_Store" ];
   };
-  programs.gh.enable = true;
 
   programs.zsh = {
     enable = true;
