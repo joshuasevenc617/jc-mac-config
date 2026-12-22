@@ -32,7 +32,7 @@ in
           set -g @dracula-show-left-icon session
         '';
       }
-      # 手动保存：前缀 + Ctrl-S；手动恢复：前缀 + Ctrl-R
+      # Save by hand: prefix + Ctrl-S; restore: prefix + Ctrl-R
       pkgs.tmuxPlugins.resurrect
     ];
 
@@ -41,27 +41,27 @@ in
       set -g renumber-windows on
       set -g set-clipboard on
 
-      # 分屏，沿用当前目录
+      # Splits keep the current directory
       unbind '"'
       unbind %
       bind | split-window -h -c "#{pane_current_path}"
       bind - split-window -v -c "#{pane_current_path}"
       bind c new-window -c "#{pane_current_path}"
 
-      # 前缀 + hjkl 调整大小，m 放大当前窗格
+      # prefix + hjkl resizes, m zooms the current pane
       bind -r h resize-pane -L 5
       bind -r j resize-pane -D 5
       bind -r k resize-pane -U 5
       bind -r l resize-pane -R 5
       bind -r m resize-pane -Z
 
-      # vi 复制模式
+      # vi copy mode
       bind -T copy-mode-vi v send -X begin-selection
       bind -T copy-mode-vi y send -X copy-pipe-and-cancel
-      unbind -T copy-mode-vi MouseDragEnd1Pane # 松开鼠标后保留选区
+      unbind -T copy-mode-vi MouseDragEnd1Pane # keep the selection after releasing the mouse
 
-      # Ctrl-hjkl 在 tmux 窗格和 neovim 窗口之间移动
-      # @pane-is-vim 由 neovim 的 smart-splits 设置
+      # Ctrl-hjkl moves between tmux panes and neovim windows
+      # @pane-is-vim is set by smart-splits in neovim
       bind -n C-h if -F '#{@pane-is-vim}' { send-keys C-h } { select-pane -L }
       bind -n C-j if -F '#{@pane-is-vim}' { send-keys C-j } { select-pane -D }
       bind -n C-k if -F '#{@pane-is-vim}' { send-keys C-k } { select-pane -U }
@@ -71,9 +71,9 @@ in
       bind -T copy-mode-vi C-k select-pane -U
       bind -T copy-mode-vi C-l select-pane -R
 
-      # 前缀 + f 选项目，每个项目一个会话
+      # prefix + f picks a project, one session per project
       bind f display-popup -E tmux-sessionizer
-      bind r source-file ~/.config/tmux/tmux.conf \; display "tmux 配置已重新加载"
+      bind r source-file ~/.config/tmux/tmux.conf \; display "tmux config reloaded"
     '';
   };
 }

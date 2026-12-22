@@ -1,5 +1,5 @@
 {
-  description = "Joshua 的最小 Mac 配置";
+  description = "Minimal, reusable Mac setup";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
@@ -16,14 +16,14 @@
   outputs =
     { nix-darwin, home-manager, ... }:
     let
-      # 用户名取自当前登录的人，所以同一份配置能用在任何 Mac 上。
-      # 读环境变量需要 --impure，`mac` 命令和 bootstrap.sh 都已带上。
+      # The username is whoever is logged in, so the same config works on any Mac.
+      # Reading the environment needs --impure; the `mac` command and bootstrap.sh both pass it.
       sudoUser = builtins.getEnv "SUDO_USER";
       username = if sudoUser != "" then sudoUser else builtins.getEnv "USER";
     in
     {
       darwinConfigurations.mac =
-        assert username != "" && username != "root" || throw "读不到用户名：请加上 --impure，并用普通用户运行";
+        assert username != "" && username != "root" || throw "Could not read the username: pass --impure and run as a normal user";
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit username; };
           modules = [
@@ -42,7 +42,7 @@
           ];
         };
 
-      # 首次安装时使用，版本和 flake.lock 一致
+      # Used for the first install, at the version pinned in flake.lock
       packages.aarch64-darwin.darwin-rebuild = nix-darwin.packages.aarch64-darwin.darwin-rebuild;
     };
 }

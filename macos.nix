@@ -1,4 +1,4 @@
-# macOS 系统设置。行尾注释是 macOS 的默认值。
+# macOS settings. Trailing comments give the macOS default.
 { username, ... }:
 {
   system.defaults = {
@@ -9,7 +9,7 @@
       largesize = 128;
       orientation = "bottom";
       show-recents = false; # true
-      # Dock 上固定的 App，按顺序排列；访达和废纸篓总会显示
+      # Apps pinned to the Dock, in order; Finder and Trash are always shown
       persistent-apps = [ "/System/Applications/Apps.app" ];
       persistent-others = [
         {
@@ -21,11 +21,11 @@
           };
         }
       ];
-      wvous-br-corner = 5; # 右下角触发角：启动屏幕保护
+      wvous-br-corner = 5; # bottom right corner: start screen saver
     };
 
     finder = {
-      FXPreferredViewStyle = "clmv"; # 分栏视图；默认图标视图
+      FXPreferredViewStyle = "clmv"; # column view; default is icon view
       NewWindowTarget = "Desktop"; # "Recents"
       ShowPathbar = true; # false
       ShowHardDrivesOnDesktop = false;
@@ -34,17 +34,17 @@
     };
 
     NSGlobalDomain = {
-      AppleInterfaceStyleSwitchesAutomatically = true; # 深浅色随时间切换；默认浅色
+      AppleInterfaceStyleSwitchesAutomatically = true; # light and dark by time of day; default is light
       AppleICUForce24HourTime = true;
-      KeyRepeat = 2; # 6，越小越快
+      KeyRepeat = 2; # 6, lower is faster
       InitialKeyRepeat = 15; # 25
-      NSAutomaticPeriodSubstitutionEnabled = false; # true，连按两次空格变句号
+      NSAutomaticPeriodSubstitutionEnabled = false; # true, double space types a full stop
     };
 
     trackpad = {
-      Clicking = true; # false，轻点即点按
+      Clicking = true; # false, tap to click
       TrackpadThreeFingerDrag = true; # false
-      # 三指用来拖移，所以切换桌面和调度中心改用四指
+      # Three fingers drag windows, so switching spaces and Mission Control use four
       TrackpadThreeFingerHorizSwipeGesture = 0;
       TrackpadThreeFingerVertSwipeGesture = 0;
       TrackpadFourFingerHorizSwipeGesture = 2;
@@ -55,20 +55,20 @@
       Show24Hour = true;
       ShowSeconds = true; # false
       ShowDayOfWeek = true;
-      ShowDate = 0; # 空间够时显示日期
+      ShowDate = 0; # show the date when there is room
     };
     controlcenter.BatteryShowPercentage = true; # false
 
     WindowManager = {
-      GloballyEnabled = false; # 台前调度
-      EnableTilingByEdgeDrag = false; # true，分屏交给 Rectangle
-      EnableTiledWindowMargins = false; # true，分屏窗口之间的空隙
+      GloballyEnabled = false; # Stage Manager
+      EnableTilingByEdgeDrag = false; # true, Rectangle handles this
+      EnableTiledWindowMargins = false; # true, gaps between tiled windows
     };
 
-    hitoolbox.AppleFnUsageType = "Change Input Source"; # 地球键切换输入法
+    hitoolbox.AppleFnUsageType = "Change Input Source"; # the globe key switches input source
 
-    # 输入法：美式英文和简体拼音
-    # （另外两项是系统自带的表情面板和长按选字）
+    # Input sources: U.S. and Simplified Pinyin
+    # (the other two are the system emoji panel and press-and-hold accents)
     CustomUserPreferences."com.apple.HIToolbox".AppleEnabledInputSources = [
       {
         InputSourceKind = "Keyboard Layout";
@@ -97,8 +97,8 @@
 
   networking.applicationFirewall.enable = true; # false
 
-  # 关掉三个系统快捷键：61 下一个输入法，65 访达搜索，164 听写。
-  # 逐个写入，不影响其他快捷键。
+  # Turn off three system shortcuts: 61 next input source, 65 Finder search, 164 dictation.
+  # Written one by one so other shortcuts are left alone.
   system.activationScripts.postActivation.text = ''
     echo >&2 "keyboard shortcuts..."
     for id in 61 65 164; do

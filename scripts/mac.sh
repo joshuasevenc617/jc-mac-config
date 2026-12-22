@@ -1,4 +1,4 @@
-# 管理这台 Mac 的配置
+# Manage the configuration of this Mac
 repo="$HOME/jc-mac-config"
 
 apply() {
@@ -15,10 +15,10 @@ case "${1:-}" in
   undo) sudo darwin-rebuild switch --rollback ;;
   *)
     cat <<'EOF'
-mac switch   应用配置，并更新 App
-mac update   同时更新命令行工具，再应用配置
-mac check    只检查能不能构建，不做任何改动
-mac undo     退回上一个版本（不含 Homebrew 安装的 App）
+mac switch   apply the config and update apps
+mac update   also update command line tools, then apply
+mac check    only check that it builds, change nothing
+mac undo     go back to the previous version (not Homebrew apps)
 EOF
     ;;
 esac

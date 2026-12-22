@@ -1,5 +1,5 @@
-# 选一个项目，进入它的 tmux 会话；没有就新建。
-# 用法：tmux-sessionizer [目录]，不带参数时从 ~/repos 里选。
+# Pick a project and enter its tmux session, creating it if needed.
+# Usage: tmux-sessionizer [directory]. Without an argument, pick from ~/repos.
 if [ $# -eq 1 ]; then
   dir=$1
 else
