@@ -1,0 +1,39 @@
+# 在 GitHub 的云端 Mac 上把安装脚本完整跑一遍
+name: bootstrap
+on:
+  push:
+    branches: [test-bootstrap]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          sw_vers
+          cp -R "$GITHUB_WORKSPACE" "$HOME/jc-mac-config"
+          # Thaw needs macOS 27; drop it only when the runner is older
+          if [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 27 ]; then
+            sed -i '' '/"thaw"/d' "$HOME/jc-mac-config/apps.nix"
+          fi
+      - name: Bootstrap
+        run: ALLOW_EXISTING=1 /bin/bash "$HOME/jc-mac-config/bootstrap.sh"
+      - name: Second run
+        run: /bin/bash "$HOME/jc-mac-config/bootstrap.sh"
+      - name: Inspect
+        if: always()
+        run: |
+          ls -ld /run/current-system; ls /Applications
+          brew list --cask
+          defaults read /Library/Preferences/org.mozilla.firefox || true
+          defaults read com.apple.dock autohide; defaults read com.apple.dock persistent-apps
+          defaults read com.apple.symbolichotkeys AppleSymbolicHotKeys | head -40
+          defaults read com.apple.HIToolbox AppleEnabledInputSources
+          ls -la ~/.config ~/.config/nvim
+          export PATH="/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH"
+          which nvim tmux rg claude mac
+          zsh -ic 'print ok comps=$#_comps' || true
+          for i in 1 2 3 4 5; do /usr/bin/time zsh -ic exit; done
