@@ -3,6 +3,7 @@ repo="$HOME/repos/jc-mac-config"
 
 apply() {
   sudo -H darwin-rebuild switch --impure --flake "$repo#mac"
+  /bin/bash "$repo/scripts/get-apps.sh" || true
 }
 
 case "${1:-}" in
