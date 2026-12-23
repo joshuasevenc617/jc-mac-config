@@ -1,0 +1,108 @@
+name: menu-tmp
+on:
+  push:
+    branches: [claude/project-thread-a28lsr]
+permissions:
+  contents: read
+jobs:
+  menu:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Menu with the bash of macOS
+        run: |
+          /bin/bash --version | head -1
+          C=~/.config/jc-mac-config/apps
+          menu() {
+            cat > /tmp/m.exp <<'X'
+          set timeout 15
+          set stty_init "rows 24 cols 80"
+          spawn /bin/bash scripts/choose-apps.sh
+          expect "Ctrl-C"
+          foreach k $argv {
+            sleep 0.4
+            switch $k { U {send "\033\[A"} D {send "\033\[B"} R {send "\033\[C"} L {send "\033\[D"} S {send " "} E {send "\r"} }
+          }
+          expect eof
+          exit [lindex [wait] 3]
+          X
+            /usr/bin/expect /tmp/m.exp "$@" > /tmp/out || { cat /tmp/out; exit 1; }
+            tr '\n' ' ' < $C; echo
+          }
+          menu E E E; grep -qx purpose=personal $C; grep -qx wechat=yes $C; grep -qx browser=chrome $C
+          rm $C; menu D E E D E; grep -qx purpose=work $C; grep -qx claude=no $C; grep -qx browser=firefox $C
+          menu D D R R R S E E; grep -qx claude=yes $C; grep -qx browser=firefox $C
+          printf 'chrome=yes\nfirefox=yes\nclaude=no\nwechat=yes\n' > $C
+          menu R S E; ! grep browser $C; ! grep purpose $C; grep -qx claude=no $C; grep -qx wechat=yes $C; grep -qx quant=no $C
+      - name: Default browser
+        run: |
+          brew install --cask firefox google-chrome 2>&1 | tail -3
+          cur() { osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.URLWithString("https://example.com")).path.js'; }
+          mkdir shots
+          echo "before: $(cur)"
+          for b in firefox chrome; do
+            echo "browser=$b" > ~/.config/jc-mac-config/apps
+            time /bin/bash scripts/default-browser.sh || echo "exit $?"
+            sleep 4; screencapture -x shots/$b.png || true
+            osascript -e 'tell application "System Events" to tell process "CoreServicesUIAgent" to get entire contents of window 1' || true
+            osascript -e 'tell application "System Events" to tell process "CoreServicesUIAgent" to click (first button of window 1 whose name starts with "Use")' || true
+            sleep 3
+            echo "after $b: $(cur)"
+            echo "again:"; /bin/bash scripts/default-browser.sh || echo "exit $?"
+            sleep 1
+          done
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: shots, path: shots }
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      ALLOW_EXISTING: 1
+      STORE_LIMIT: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bootstrap a work Mac through the menu
+        run: |
+          mkdir -p ~/repos && cp -R "$GITHUB_WORKSPACE" ~/repos/jc-mac-config
+          echo "/etc/profiles/per-user/$USER/bin" >> "$GITHUB_PATH"
+          echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+          cat > /tmp/b.exp <<'X'
+          set timeout 1500
+          set stty_init "rows 24 cols 80"
+          spawn /bin/bash $env(HOME)/repos/jc-mac-config/bootstrap.sh
+          proc keys {ks} { foreach k $ks { sleep 0.4; send -- $k } }
+          expect "What is this Mac for"; keys [list j "\r"]
+          # office and thaw off
+          expect "What should this Mac have"; keys [list j l l " " j j h " " "\r"]
+          expect "default browser"; keys [list j "\r"]
+          expect "Name: "; send "Test\r"
+          expect "Email: "; send "test@example.com\r"
+          expect eof
+          exit [lindex [wait] 3]
+          X
+          /usr/bin/expect /tmp/b.exp
+          cat ~/.config/jc-mac-config/apps
+      - name: Only the chosen apps
+        run: |
+          brew list --cask | tr '\n' ' '
+          brew list --cask | grep -x firefox
+          ! brew list --cask | grep -xE 'claude|wechat|discord|microsoft-word|thaw|trader-workstation'
+          grep -x office=no ~/.config/jc-mac-config/apps; grep -x thaw=no ~/.config/jc-mac-config/apps
+      - name: mac apps keeps and changes answers
+        run: |
+          cat > /tmp/a.exp <<'X'
+          set timeout 900
+          set stty_init "rows 24 cols 80"
+          spawn mac apps
+          expect "What should this Mac have"
+          foreach k [list j j l l " " "\r"] { sleep 0.4; send -- $k }
+          expect "default browser"; sleep 0.4; send "\r"
+          expect eof
+          exit [lindex [wait] 3]
+          X
+          /usr/bin/expect /tmp/a.exp
+          cat ~/.config/jc-mac-config/apps
+          brew list --cask | grep -x discord
+          ! brew list --cask | grep -x claude
