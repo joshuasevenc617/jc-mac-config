@@ -11,5 +11,6 @@ rectangle   | yes | Rectangle (window snapping)                      | rectangle
 thaw        | yes | Thaw (folds menu bar icons)                      | thaw
 amphetamine | yes | Amphetamine (keeps the Mac awake) | https://apps.apple.com/app/id937984704 | Amphetamine
 xnip        | yes | Xnip (screenshots)                               | https://apps.apple.com/app/id1221250572 | Xnip
+discord     | no  | Discord                                          | discord
 wechat      | no  | WeChat                                           | wechat
 qq          | no  | QQ (installed by hand)                           | https://im.qq.com/index/#/macos | QQ
