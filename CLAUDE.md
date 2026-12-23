@@ -16,4 +16,5 @@
 - Do not add `eval "$(tool init zsh)"` lines, which slow down every shell start. Generate the script at build time, as `home.nix` does for zoxide.
 - Values changed by hand in System Settings are overwritten by `macos.nix` at the next `mac switch`. Add them there to keep them.
 - Do not change either `stateVersion`.
-- Amphetamine is installed by hand from the App Store; `apps.nix` only reminds. Do not automate it with `mas`: it hangs forever without an App Store sign-in.
+- Amphetamine and QQ are installed by hand: `optional-apps.txt` has their download pages and `apps.nix` only reminds. Do not automate Amphetamine with `mas`: it hangs forever without an App Store sign-in. Homebrew disabled its QQ package because Tencent requires signed download links.
+- Before adding a cask, check that Homebrew has not disabled it (`brew info --cask NAME`): a disabled one makes the whole install fail.
