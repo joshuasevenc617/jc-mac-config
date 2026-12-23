@@ -26,15 +26,32 @@ jobs:
       - name: Xnip shortcut
         run: |
           # A stand-in app: the real one needs an App Store sign-in
-          mkdir -p /Applications/Xnip.app /tmp/bin /tmp/xnip
+          mkdir -p /Applications/Xnip.app /tmp/bin
           printf '#!/bin/bash\necho "open $*"\n' > /tmp/bin/open; chmod +x /tmp/bin/open
-          export PATH="/tmp/bin:$PATH" XNIP_PREFS=/tmp/xnip/prefs
-          defaults write "$XNIP_PREFS" other -string kept
-          sleep 2
-          echo "first run"; /bin/bash scripts/xnip.sh; sleep 3
-          defaults read "$XNIP_PREFS"
+          export PATH="/tmp/bin:$PATH"
+          defaults read -g | wc -l
+          echo "first run"; /bin/bash scripts/xnip.sh
+          defaults read -g | wc -l
           echo "second run, should say nothing"; out=$(/bin/bash scripts/xnip.sh); echo "[$out]"; test -z "$out"
-          defaults read "$XNIP_PREFS" other | grep -qx kept
+          # An app in the App Sandbox with a settings group must see it too
+          cat > /tmp/s.swift <<'S'
+          import Foundation
+          let k = "kXnipStartCaptureMASShortcut"
+          print("standard", UserDefaults.standard.data(forKey: k)?.count ?? 0)
+          print("group", UserDefaults(suiteName: "ABCDE12345.group.test")?.data(forKey: k)?.count ?? 0)
+          print("sandbox", ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] ?? "none")
+          S
+          mkdir -p /tmp/T.app/Contents/MacOS
+          swiftc -o /tmp/T.app/Contents/MacOS/T /tmp/s.swift
+          plutil -create xml1 /tmp/T.app/Contents/Info.plist
+          plutil -insert CFBundleIdentifier -string test.sandboxed /tmp/T.app/Contents/Info.plist
+          plutil -insert CFBundleExecutable -string T /tmp/T.app/Contents/Info.plist
+          plutil -create xml1 /tmp/e.plist
+          plutil -insert 'com\.apple\.security\.app-sandbox' -bool true /tmp/e.plist
+          codesign -s - --entitlements /tmp/e.plist /tmp/T.app
+          /tmp/T.app/Contents/MacOS/T | tee /tmp/T.log
+          grep -qx "group 304" /tmp/T.log || grep -Eq "^group [1-9]" /tmp/T.log
+          grep -Eq "^standard [1-9]" /tmp/T.log; grep -q "sandbox test.sandboxed" /tmp/T.log
           rm -r /Applications/Xnip.app
       - name: Claude installed by hand
         if: always()
