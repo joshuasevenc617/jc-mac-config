@@ -12,7 +12,7 @@
 - An app removed from the list, or unticked with `mac apps`, is uninstalled at the next `mac switch`. Tell the user before removing one.
 - `nvim/` is linked straight to `~/.config/nvim`, so changes apply when neovim restarts. Commit `nvim/lazy-lock.json` with them.
 - `nvim-native/` is linked straight to `~/.config/nvim-native` in the same way. Commit `nvim-native/nvim-pack-lock.json` with it. Its language servers and syntax parsers come from `home.nix`, not from a plugin; clangd comes from Apple's command line tools. The file tree (neo-tree) and Markdown rendering are plugins at the user's request; otherwise prefer a built-in Neovim feature over a new plugin.
-- Xnip keeps its settings where nix-darwin cannot write them, so `scripts/xnip.sh` sets its shortcut at the end of `mac switch`.
+- Xnip keeps its settings in a folder that macOS protects, so `scripts/xnip.sh` sets its shortcut in the global domain, which needs no permission. macOS privacy permissions cannot be granted by a script.
 - Do not map `<C-I>` separately in neovim: it breaks `Tab` inside tmux.
 - Do not add `eval "$(tool init zsh)"` lines, which slow down every shell start. Generate the script at build time, as `home.nix` does for zoxide.
 - Values changed by hand in System Settings are overwritten by `macos.nix` at the next `mac switch`. Add them there to keep them.
