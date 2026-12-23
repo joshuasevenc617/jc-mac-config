@@ -10,7 +10,7 @@ Open the built-in Terminal and run:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/joshuasevenc617/jc-mac-config/main/bootstrap.sh)"
 ```
 
-A menu asks which optional apps this Mac should have before anything is installed. The answer stays on that Mac, so running it again does not ask twice.
+Before anything is installed, a menu asks what this Mac is for (personal, work or custom), which apps and modules it should have, and which browser is the default. macOS asks you to confirm the browser at the end. The answer stays on that Mac, so running it again does not ask twice.
 
 If it fails part way, run it again. On a Mac that already has Homebrew software or nix-darwin, the script stops first, because Homebrew software that is not listed here gets uninstalled.
 
@@ -33,7 +33,7 @@ To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say w
 | File | Contents |
 | --- | --- |
 | `apps.nix` | GUI apps, Claude Code and Firefox extensions |
-| `optional-apps.txt` | The apps offered in the menu, one per line |
+| `optional-apps.txt` | The apps and modules offered in the menu, one per line, and what is ticked at first |
 | `home.nix` | Command line tools, zsh and Ghostty (fonts are switched here) |
 | `tmux.nix` | tmux |
 | `macos.nix` | Dock, Finder, trackpad, keyboard, display resolution and other macOS settings |

@@ -13,6 +13,14 @@ let
   choices = lib.optionals (builtins.pathExists choicesFile) (
     lib.splitString "\n" (builtins.readFile choicesFile)
   );
+  # Which default column applies, see optional-apps.txt
+  defaultColumn =
+    if lib.elem "purpose=personal" choices then
+      1
+    else if lib.elem "purpose=work" choices then
+      2
+    else
+      3;
   parse =
     line:
     let
@@ -22,17 +30,17 @@ let
     {
       inherit id;
       casks =
-        lib.optionals (lib.length fields == 4) # scripts/get-apps.sh handles the others
-          (lib.splitString " " (lib.elemAt fields 3));
+        lib.optionals (lib.length fields == 7) # scripts/get-apps.sh handles the others
+          (lib.splitString " " (lib.elemAt fields 6));
       wanted =
         if lib.elem "${id}=yes" choices then
           true
         else if lib.elem "${id}=no" choices then
           false
         else
-          lib.elemAt fields 1 == "yes";
+          lib.elemAt fields defaultColumn == "yes";
     };
-  isApp = line: line != "" && !lib.hasPrefix "#" line;
+  isApp = line: line != "" && !lib.hasPrefix "#" line && !lib.hasPrefix "[" line; # [Group] lines are for the menu
   chosen = lib.filter (app: app.wanted) (
     map parse (lib.filter isApp (lib.splitString "\n" (builtins.readFile ./optional-apps.txt)))
   );

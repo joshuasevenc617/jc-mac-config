@@ -1,17 +1,32 @@
-# The apps offered in the menu. Ghostty and Claude Code are always installed (apps.nix).
-# id | ticked at first | name in the menu | Homebrew casks
+# What the menu offers. Ghostty and Claude Code are always installed (apps.nix).
+#
+# id | personal | work | other | name | what it is | Homebrew casks
+#
+# personal, work: ticked at first on a Mac for that purpose. A new app also follows these on Macs set up earlier.
+# other: ticked at first for Custom, and on Macs set up before the menu asked for a purpose.
+# name: at most 11 characters, so that four fit on a line. A [Group] line starts a new row in the menu.
 # An app that is not in Homebrew has its page and its name in /Applications instead (see scripts/get-apps.sh).
-chrome      | yes | Google Chrome                                    | google-chrome
-firefox     | yes | Firefox                                          | firefox
-1password   | yes | 1Password                                        | 1password
-tailscale   | yes | Tailscale                                        | tailscale-app
-claude      | yes | Claude desktop app                               | claude
-office      | yes | Microsoft Office (Word, Excel, PowerPoint, Outlook) | microsoft-word microsoft-excel microsoft-powerpoint microsoft-outlook
-rectangle   | yes | Rectangle (window snapping)                      | rectangle
-thaw        | yes | Thaw (folds menu bar icons)                      | thaw
-amphetamine | yes | Amphetamine (keeps the Mac awake) | https://apps.apple.com/app/id937984704 | Amphetamine
-xnip        | yes | Xnip (screenshots)                               | https://apps.apple.com/app/id1221250572 | Xnip
-discord     | no  | Discord                                          | discord
-wechat      | no  | WeChat                                           | wechat
-qq          | no  | QQ (installed by hand)                           | https://im.qq.com/index/#/macos | QQ
-quant       | no  | Quant trading (IBKR Trader Workstation, Python and Jupyter) | trader-workstation
+
+[Browsers]
+chrome      | yes | yes | yes | Chrome      | Google Chrome                    | google-chrome
+firefox     | yes | yes | yes | Firefox     | Firefox, with containers         | firefox
+
+[Work]
+1password   | yes | yes | yes | 1Password   | Password manager                 | 1password
+tailscale   | yes | yes | yes | Tailscale   | Private network between your devices | tailscale-app
+office      | yes | yes | yes | Office      | Word, Excel, PowerPoint, Outlook | microsoft-word microsoft-excel microsoft-powerpoint microsoft-outlook
+
+[Chat & AI]
+wechat      | yes | no  | no  | WeChat      | Chat                             | wechat
+qq          | yes | no  | no  | QQ          | Chat (installed by hand)         | https://im.qq.com/index/#/macos | QQ
+discord     | yes | no  | no  | Discord     | Chat                             | discord
+claude      | yes | no  | yes | Claude      | Claude desktop app               | claude
+
+[Utilities]
+rectangle   | yes | yes | yes | Rectangle   | Window snapping                  | rectangle
+thaw        | yes | yes | yes | Thaw        | Folds menu bar icons             | thaw
+amphetamine | yes | yes | yes | Amphetamine | Keeps the Mac awake              | https://apps.apple.com/app/id937984704 | Amphetamine
+xnip        | yes | yes | yes | Xnip        | Screenshots                      | https://apps.apple.com/app/id1221250572 | Xnip
+
+[Modules]
+quant       | no  | no  | no  | Quant       | IBKR Trader Workstation, Python and Jupyter | trader-workstation

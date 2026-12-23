@@ -3,12 +3,14 @@
 - The user does not write Nix; you make the changes. Talk to the user in Chinese, and say what changed and how to use it.
 - Everything in this repo is in English: code, comments, script output, docs and commit messages.
 - Keep it minimal: add only software the user asks for by name.
-- GUI apps go in `optional-apps.txt`, one line each, so every Mac can choose (Homebrew casks; only what every Mac needs goes straight into `apps.nix`), command line tools in `home.nix` (nixpkgs), macOS settings in `macos.nix`, and fonts, sudo and Nix in `system.nix`.
+- GUI apps go in `optional-apps.txt`, one line each under a `[Group]` (its header explains the columns), so every Mac can choose (Homebrew casks; only what every Mac needs goes straight into `apps.nix`), command line tools in `home.nix` (nixpkgs), macOS settings in `macos.nix`, and fonts, sudo and Nix in `system.nix`.
 - The config must work on any Apple silicon Mac: no hard-coded usernames, host names or local paths. An app that only some Macs need is not ticked at first in the menu.
 - This repo is public. Never commit keys, tokens, email addresses or sign-in state.
 - `git add` new files first, otherwise the flake cannot see them.
 - Run `mac check` after a change. Once it passes, ask the user to run `mac switch`, which needs their password.
-- Each Mac keeps its choice in `~/.config/jc-mac-config/apps`, outside this repo. An app missing from that file follows the default in the list, so after adding one, tell the user to run `mac apps`. Do not rename the ids.
+- Each Mac keeps its choice in `~/.config/jc-mac-config/apps`, outside this repo. An app missing from that file follows the default in the list for that Mac's purpose, so after adding one, tell the user to run `mac apps`. Do not rename the ids: a renamed app loses its answer and may be uninstalled. `scripts/app-list.sh` and `apps.nix` both read these two files, so change them together.
+- A module is an app line in `[Modules]` that also brings commands or settings, tied to it with `has "ID"` in `apps.nix`, as `quant` does. It is not ticked for any purpose.
+- The menu asks only about things that differ between Macs: purpose, apps, modules and the default browser. Terminal, editor, shortcuts and macOS settings stay the same everywhere; add a question only when the user asks for one.
 - An app removed from the list, or unticked with `mac apps`, is uninstalled at the next `mac switch`. Tell the user before removing one.
 - Python packages for the `quant` option are in `quant/pyproject.toml`, managed by uv, not Nix. After changing them run `uv lock` in `quant/` and commit `uv.lock` with it. The change applies the next time `quant` runs, without `mac switch`.
 - `nvim/` is linked straight to `~/.config/nvim`, so changes apply when neovim restarts. Commit `nvim/lazy-lock.json` with them.

@@ -4,8 +4,8 @@
 # (hence the time limit). Set OPEN_PAGES=1 to open the page of every app that is still missing.
 set -euo pipefail
 
-list="$(cd "$(dirname "$0")/.." && pwd)/optional-apps.txt"
-choices="$HOME/.config/jc-mac-config/apps"
+# shellcheck source=scripts/app-list.sh
+. "$(dirname "$0")/app-list.sh"
 limit="${STORE_LIMIT:-300}"
 export PATH="/etc/profiles/per-user/$USER/bin:$PATH"
 
@@ -28,11 +28,10 @@ limited() {
   wait "$pid"
 }
 
-while IFS='|' read -r id tick _ page app <&3; do
-  id="${id// /}" page="${page// /}" app="${app# }"
-  if [ -z "$app" ] || [ -d "/Applications/$app.app" ]; then continue; fi
-  if [ -f "$choices" ]; then tick=$(sed -n "s/^$id=//p" "$choices" | grep . || echo "$tick"); fi
-  if [ "${tick// /}" != yes ]; then continue; fi
+read_apps "$(saved purpose)"
+for ((i = 0; i < ${#ids[@]}; i++)); do
+  page="${sources[i]}" app="${apps[i]}"
+  if [ -z "$app" ] || [ -d "/Applications/$app.app" ] || [ "${ticks[i]}" != yes ]; then continue; fi
 
   case "$page" in
     https://apps.apple.com/*)
@@ -48,6 +47,6 @@ while IFS='|' read -r id tick _ page app <&3; do
   esac
   echo "$app is missing. Get it from: $page"
   if [ "${OPEN_PAGES:-}" = 1 ]; then open "$page" || true; fi
-done 3< <(grep -v '^#' "$list")
+done
 
 /bin/bash "$(dirname "$0")/xnip.sh"

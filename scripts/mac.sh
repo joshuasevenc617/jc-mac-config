@@ -16,6 +16,7 @@ case "${1:-}" in
   apps)
     /bin/bash "$repo/scripts/choose-apps.sh"
     apply
+    /bin/bash "$repo/scripts/default-browser.sh" || true
     ;;
   undo) sudo darwin-rebuild switch --rollback ;;
   *)
