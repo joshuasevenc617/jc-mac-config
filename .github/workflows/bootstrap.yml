@@ -87,12 +87,14 @@ jobs:
           printf '#include <vector>\nint main() { std::vector<int> v{1}; return v.size(); }\n' > a.cpp
           printf 'import os\n' > a.py
           printf 'fn main() {}\n' > a.rs
+          printf '// note\nexport const a = 1\n' > a.ts
           cat > check.lua <<'LUA'
           local bad = false
-          for file, server in pairs { ["a.cpp"] = "clangd", ["a.py"] = "basedpyright", ["a.rs"] = false } do
+          for file, server in pairs { ["a.cpp"] = "clangd", ["a.py"] = "basedpyright", ["a.rs"] = false, ["a.ts"] = "vtsls" } do
             vim.cmd.edit(file)
             local buf = vim.api.nvim_get_current_buf()
-            local colours = vim.treesitter.highlighter.active[buf] ~= nil
+            local query = vim.treesitter.query.get(vim.treesitter.language.get_lang(vim.bo[buf].filetype), "highlights")
+            local colours = vim.treesitter.highlighter.active[buf] ~= nil and vim.list_contains(query.captures, "comment")
             local attached = not server or vim.wait(20000, function() return #vim.lsp.get_clients { bufnr = buf, name = server } > 0 end)
             vim.wait(3000)
             print(file, "colours", colours, "server", attached, "problems", #vim.diagnostic.get(buf))
