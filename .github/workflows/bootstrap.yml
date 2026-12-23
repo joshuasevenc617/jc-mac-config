@@ -23,20 +23,55 @@ jobs:
         run: |
           mkdir -p "$HOME/repos"
           cp -R "$GITHUB_WORKSPACE" "$HOME/repos/jc-mac-config"
-          # Thaw needs macOS 27; drop it only when the runner is older
-          if [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 27 ]; then
-            sed -i '' '/"thaw"/d' "$HOME/repos/jc-mac-config/apps.nix"
-          fi
-          sed -i '' '/(office "/d' "$HOME/repos/jc-mac-config/apps.nix"
           # A copy of Claude installed by hand must not make Homebrew fail
           url=$(curl -fsSL https://formulae.brew.sh/api/cask/claude.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["url"])')
           curl -fsSL "$url" -o /tmp/claude.zip
           ditto -xk /tmp/claude.zip /Applications
           ls -d /Applications/Claude.app
+      - name: Menu download
+        run: |
+          mkdir /tmp/menu
+          curl -fsSL https://github.com/joshuasevenc617/jc-mac-config/archive/HEAD.tar.gz | tar -xz -C /tmp/menu --strip-components 1
+          ls -l /tmp/menu/scripts/choose-apps.sh /tmp/menu/optional-apps.txt
       - name: Bootstrap
-        run: ALLOW_EXISTING=1 /bin/bash "$HOME/repos/jc-mac-config/bootstrap.sh"
+        run: |
+          cat > /tmp/first.exp <<'E'
+          set timeout 1500
+          set env(ALLOW_EXISTING) 1
+          spawn /bin/bash $env(HOME)/repos/jc-mac-config/bootstrap.sh
+          expect "WeChat" { sleep 1 }
+          # Office off, Thaw off (needs macOS 27), WeChat on; arrow keys and j both have to work
+          foreach key [list "\033\[B" "\033\[B" j j j " " j j " " j j " "] { send -- $key; sleep 0.2 }
+          send "\r"
+          expect "Name: " { send "Test\r" }
+          expect "Email: " { send "test@example.invalid\r" }
+          expect eof
+          exit [lindex [wait] 3]
+          E
+          /usr/bin/expect /tmp/first.exp
+          cat ~/.config/jc-mac-config/apps
+          brew list --cask
+          ls -d /Applications/WeChat.app /Applications/Rectangle.app
+          grep -qx office=no ~/.config/jc-mac-config/apps
+          ! ls -d "/Applications/Thaw.app"
       - name: Second run
         run: /bin/bash "$HOME/repos/jc-mac-config/bootstrap.sh"
+      - name: Change the choice
+        run: |
+          export PATH="/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH"
+          cat > /tmp/again.exp <<'E'
+          set timeout 600
+          spawn mac apps
+          expect "WeChat" { sleep 1 }
+          foreach key [list j j j j j j " "] { send -- $key; sleep 0.2 }
+          send "\r"
+          expect eof
+          exit [lindex [wait] 3]
+          E
+          /usr/bin/expect /tmp/again.exp
+          brew list --cask
+          ls -d /Applications/WeChat.app
+          ! ls -d /Applications/Rectangle.app
       - name: Trial Neovim
         run: |
           export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH" NVIM_APPNAME=nvim-native
