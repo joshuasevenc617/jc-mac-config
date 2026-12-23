@@ -23,6 +23,19 @@ jobs:
           system_profiler SPDisplaysDataType | tail -15
           echo "first run"; /tmp/max; echo "second run"; /tmp/max
           system_profiler SPDisplaysDataType | tail -15
+      - name: Xnip shortcut
+        run: |
+          # A stand-in app: the real one needs an App Store sign-in
+          mkdir -p /Applications/Xnip.app /tmp/bin /tmp/xnip
+          printf '#!/bin/bash\necho "open $*"\n' > /tmp/bin/open; chmod +x /tmp/bin/open
+          export PATH="/tmp/bin:$PATH" XNIP_PREFS=/tmp/xnip/prefs
+          defaults write "$XNIP_PREFS" other -string kept
+          sleep 2
+          echo "first run"; /bin/bash scripts/xnip.sh; sleep 3
+          defaults read "$XNIP_PREFS"
+          echo "second run, should say nothing"; out=$(/bin/bash scripts/xnip.sh); echo "[$out]"; test -z "$out"
+          defaults read "$XNIP_PREFS" other | grep -qx kept
+          rm -r /Applications/Xnip.app
       - name: Claude installed by hand
         if: always()
         run: |
