@@ -20,5 +20,6 @@
 - Do not add `eval "$(tool init zsh)"` lines, which slow down every shell start. Generate the script at build time, as `home.nix` does for zoxide.
 - Values changed by hand in System Settings are overwritten by `macos.nix` at the next `mac switch`. Add them there to keep them.
 - Do not change either `stateVersion`.
+- Versions move once a month through a pull request made with `scripts/update-versions.sh`, merged after the `test` workflow passes. Do not update lock files on a Mac: `mac update` discards such changes and pulls the tested ones. `scripts/sync-nvim.sh` brings installed plugins to the lock files.
 - Apps that are not in Homebrew are handled by `scripts/get-apps.sh` after the config is applied: App Store apps with `mas`, others by showing their page (QQ: Homebrew disabled its package because Tencent requires signed download links). Do not use `homebrew.masApps`: without an App Store sign-in `mas` waits forever and would block the whole switch. Unticking such an app does not uninstall it.
 - Before adding a cask, check that Homebrew has not disabled it (`brew info --cask NAME`): a disabled one makes the whole install fail.

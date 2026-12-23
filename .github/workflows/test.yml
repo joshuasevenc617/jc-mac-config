@@ -1,0 +1,89 @@
+# Sets up a hosted Mac with the full config, the way a new Mac would be. Runs on every pull request,
+# such as the monthly version update. Thaw is left out because it needs macOS 27, and App Store apps
+# because they need a sign-in.
+name: test
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ALLOW_EXISTING: 1 # the hosted Mac comes with Homebrew software
+      STORE_LIMIT: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Choose every app except Thaw
+        run: |
+          mkdir -p "$HOME/repos" "$HOME/.config/jc-mac-config"
+          cp -R "$GITHUB_WORKSPACE" "$HOME/repos/jc-mac-config"
+          . scripts/app-list.sh
+          read_apps personal
+          printf '%s=yes\n' "${ids[@]}" | sed 's/^thaw=yes/thaw=no/' | tee "$HOME/.config/jc-mac-config/apps"
+          grep -qx quant=yes "$HOME/.config/jc-mac-config/apps"
+          echo "/etc/profiles/per-user/$USER/bin" >> "$GITHUB_PATH"
+          echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+      - name: Install
+        run: /bin/bash "$HOME/repos/jc-mac-config/bootstrap.sh"
+      - name: Apply again
+        run: mac switch
+      - name: Shell and tools
+        run: |
+          brew list --cask
+          zsh -lic 'whence mac gh nvim tmux lazygit rg fd fzf eza uv node claude z'
+          tmux -L test new-session -d
+          tmux -L test kill-server
+      - name: Quant Python packages
+        run: quant python -c 'import ib_async, jupyterlab, matplotlib, numpy, pandas, yfinance'
+      - name: Neovim plugins match the lock files
+        run: |
+          cat > "$RUNNER_TEMP/plugins.py" <<'PY'
+          import json, os, subprocess, sys
+          home, bad = os.path.expanduser("~"), 0
+          def check(name, want, path):
+              global bad
+              have = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+              if have != want:
+                  bad += 1
+                  print(f"{name}: have {have or 'nothing'}, want {want}")
+          repo = os.environ["GITHUB_WORKSPACE"]  # Neovim may have rewritten the copy in ~/repos
+          for name, p in json.load(open(f"{repo}/nvim/lazy-lock.json")).items():
+              check(name, p["commit"], f"{home}/.local/share/nvim/lazy/{name}")
+          for name, p in json.load(open(f"{repo}/nvim-native/nvim-pack-lock.json"))["plugins"].items():
+              check(name, p["rev"], f"{home}/.local/share/nvim-native/site/pack/core/opt/{name}")
+          sys.exit(bool(bad))
+          PY
+          python3 "$RUNNER_TEMP/plugins.py"
+      - name: Neovim works
+        run: |
+          mkdir "$RUNNER_TEMP/nvim" && cd "$RUNNER_TEMP/nvim"
+          printf '// note\nint main() { return 0; }\n' > a.cpp
+          printf '# note\nimport os\n' > a.py
+          printf '// note\nexport const a = 1\n' > a.ts
+          cat > check.lua <<'LUA'
+          local bad = vim.v.errmsg ~= ""
+          local native = vim.env.NVIM_APPNAME == "nvim-native"
+          for file, server in pairs { ["a.cpp"] = "clangd", ["a.py"] = "basedpyright", ["a.ts"] = "vtsls" } do
+            vim.cmd.edit(file)
+            local buf = vim.api.nvim_get_current_buf()
+            if native then
+              local colours = vim.treesitter.highlighter.active[buf] ~= nil
+              local attached = vim.wait(20000, function() return #vim.lsp.get_clients { bufnr = buf, name = server } > 0 end)
+              print(file, "colours", colours, "server", attached)
+              bad = bad or not (colours and attached)
+            end
+          end
+          bad = bad or vim.g.colors_name ~= "dracula"
+          print("theme", vim.g.colors_name, "error", vim.v.errmsg)
+          print("messages:", vim.fn.execute "messages")
+          vim.cmd(bad and "cquit 1" or "qall!")
+          LUA
+          NVIM_APPNAME=nvim-native nvim --headless +'luafile check.lua'
+          echo
+          nvim --headless +'luafile check.lua'

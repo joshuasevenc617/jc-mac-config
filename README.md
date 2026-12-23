@@ -19,7 +19,7 @@ If it fails part way, run it again. On a Mac that already has Homebrew software 
 | Command | What it does |
 | --- | --- |
 | `mac switch` | Apply the config and update apps |
-| `mac update` | Also update command line tools, then apply |
+| `mac update` | Download the latest tested config and versions, then apply |
 | `mac apps` | Choose again which optional apps this Mac has, then apply |
 | `mac check` | Only check that it builds, change nothing |
 | `mac undo` | Go back to the previous version (not Homebrew apps) |
@@ -27,6 +27,10 @@ If it fails part way, run it again. On a Mac that already has Homebrew software 
 | `quant python FILE.py` | Run a script in the quant Python environment |
 
 To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say what you want.
+
+## Monthly update
+
+Command line tools and Neovim plugins stay at the versions in the lock files. Once a month Claude moves them forward with `scripts/update-versions.sh`, sets up a hosted Mac with the result (`.github/workflows/test.yml`), and merges it only if that passes. `mac update` then brings it to each Mac.
 
 ## Files
 
