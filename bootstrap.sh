@@ -88,6 +88,7 @@ fi
 
 say "Installing the apps that are not in Homebrew"
 OPEN_PAGES=1 /bin/bash "$DIR/scripts/get-apps.sh" || true
+/bin/bash "$DIR/scripts/default-browser.sh" || true
 
 has() { grep -qx "$1=yes" "$CHOICES"; }
 
