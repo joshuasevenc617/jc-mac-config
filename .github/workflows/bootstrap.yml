@@ -12,7 +12,9 @@ jobs:
       matrix:
         os: [macos-26, macos-15]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      STORE_LIMIT: 60 # no App Store sign-in here, so this tests giving up
     steps:
       - uses: actions/checkout@v5
       - name: Resolution helper
@@ -45,7 +47,7 @@ jobs:
           spawn /bin/bash $env(HOME)/repos/jc-mac-config/bootstrap.sh
           expect "QQ" { sleep 1 }
           # Office off, Thaw off (needs macOS 27), WeChat and QQ on; arrow keys and j both have to work
-          foreach key [list "\033\[B" "\033\[B" j j j " " j j " " j j " " j " "] { send -- $key; sleep 0.2 }
+          foreach key [list "\033\[B" "\033\[B" j j j " " j j " " j j j " " j " "] { send -- $key; sleep 0.2 }
           send "\r"
           expect "Name: " { send "Test\r" }
           expect "Email: " { send "test@example.invalid\r" }
@@ -54,7 +56,7 @@ jobs:
           E
           /usr/bin/expect /tmp/first.exp | tee /tmp/first.log
           test "${PIPESTATUS[0]}" = 0
-          grep "Get QQ from" /tmp/first.log; grep "Get Amphetamine from" /tmp/first.log
+          grep "QQ is missing" /tmp/first.log; grep "Amphetamine is missing" /tmp/first.log
           cat ~/.config/jc-mac-config/apps
           brew list --cask
           ls -d /Applications/WeChat.app /Applications/Rectangle.app
