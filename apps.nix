@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  pkgs,
   username,
   ...
 }:
@@ -62,6 +63,15 @@ in
     ]
     ++ map cask (lib.concatMap (app: app.casks) chosen);
   };
+
+  # The Python side of the quant option: its packages are in quant/pyproject.toml
+  home-manager.users.${username}.home.packages = lib.optional (has "quant") (
+    pkgs.writeShellApplication {
+      name = "quant";
+      runtimeInputs = [ pkgs.uv ];
+      text = builtins.readFile ./scripts/quant.sh;
+    }
+  );
 
   system.defaults.CustomUserPreferences."com.knollsoft.Rectangle" = {
     launchOnLogin = true;

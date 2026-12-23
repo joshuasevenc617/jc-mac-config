@@ -1,0 +1,80 @@
+name: quant-tmp
+on:
+  push:
+    branches: [claude/project-thread-t2w3ay]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          brew install uv shellcheck
+          shellcheck -s bash scripts/quant.sh
+          mkdir -p ~/repos && cp -R "$GITHUB_WORKSPACE" ~/repos/jc-mac-config
+          mkdir /tmp/w && cd /tmp/w
+          q() { bash ~/repos/jc-mac-config/scripts/quant.sh "$@"; }
+          q
+          q python -c "import ib_async, yfinance, sys; print(sys.version)"
+          cat > nb.py <<'P'
+          import nbformat as n
+          c = ["import yfinance as yf, matplotlib.pyplot as plt\nd = yf.download('SPY', period='1y', auto_adjust=True)\nprint(len(d)); assert len(d) > 200",
+               "p = d['Close'].squeeze(); s = (p.rolling(20).mean() > p.rolling(50).mean()).shift(1, fill_value=False)\neq = (1 + p.pct_change().fillna(0) * s).cumprod(); eq.plot(); plt.savefig('eq.png'); print(eq.iloc[-1])"]
+          n.write(n.v4.new_notebook(cells=[n.v4.new_code_cell(x) for x in c]), "t.ipynb")
+          P
+          q python nb.py
+          (q lab --no-browser --port 8899 > lab.log 2>&1 &)
+          for i in $(seq 30); do curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8899/lab && break; sleep 1; done
+          grep -m2 'running at\|Serving' lab.log
+          pkill -f jupyter-lab
+          q jupyter nbconvert --to notebook --execute t.ipynb --stdout | grep -A3 '"text"'
+          ls -l eq.png
+          cd ~/repos/jc-mac-config && git status --short && test -z "$(git status --short)"
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      ALLOW_EXISTING: 1
+      STORE_LIMIT: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install with quant unticked
+        run: |
+          mkdir -p ~/repos ~/.config/jc-mac-config
+          cp -R "$GITHUB_WORKSPACE" ~/repos/jc-mac-config
+          grep -v '^#' optional-apps.txt | cut -d'|' -f1 | tr -d ' ' | sed 's/$/=no/' > ~/.config/jc-mac-config/apps
+          echo "/etc/profiles/per-user/$USER/bin" >> "$GITHUB_PATH"
+          echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
+          bash ~/repos/jc-mac-config/bootstrap.sh
+      - name: Unticked means absent
+        run: |
+          mac check
+          ! command -v quant
+          ! ls -d "/Applications/Trader Workstation"
+      - name: Tick it in the menu
+        run: |
+          cat > /tmp/tick.exp <<'E'
+          set timeout 1200
+          spawn mac apps
+          expect "Quant" { sleep 1 }
+          foreach key [list k " "] { send -- $key; sleep 0.3 }
+          send "\r"
+          expect eof
+          exit [lindex [wait] 3]
+          E
+          time /usr/bin/expect /tmp/tick.exp
+          grep quant=yes ~/.config/jc-mac-config/apps
+          ls "/Applications/Trader Workstation"
+          codesign -dv "/Applications/Trader Workstation/Trader Workstation.app" 2>&1 | head -5
+          cd /tmp && zsh -lic 'quant python -c "import ib_async, yfinance; print(1)"'
+      - name: Apply again
+        run: mac switch
+      - name: Untick it
+        run: |
+          /usr/bin/expect /tmp/tick.exp
+          grep quant=no ~/.config/jc-mac-config/apps
+          ! command -v quant
+          ls "/Applications/Trader Workstation" || true
+          ! brew list --cask | grep trader

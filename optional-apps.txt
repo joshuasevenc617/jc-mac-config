@@ -13,3 +13,4 @@ amphetamine | yes | Amphetamine (keeps the Mac awake) | https://apps.apple.com/a
 xnip        | yes | Xnip (screenshots)                               | https://apps.apple.com/app/id1221250572 | Xnip
 wechat      | no  | WeChat                                           | wechat
 qq          | no  | QQ (installed by hand)                           | https://im.qq.com/index/#/macos | QQ
+quant       | no  | Quant trading (IBKR Trader Workstation, Python and Jupyter) | trader-workstation
