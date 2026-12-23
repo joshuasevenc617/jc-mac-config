@@ -12,11 +12,16 @@ case "${1:-}" in
     apply
     ;;
   check) nix build --impure --no-link "$repo#darwinConfigurations.mac.system" ;;
+  apps)
+    /bin/bash "$repo/scripts/choose-apps.sh"
+    apply
+    ;;
   undo) sudo darwin-rebuild switch --rollback ;;
   *)
     cat <<'EOF'
 mac switch   apply the config and update apps
 mac update   also update command line tools, then apply
+mac apps     choose which optional apps this Mac has, then apply
 mac check    only check that it builds, change nothing
 mac undo     go back to the previous version (not Homebrew apps)
 EOF

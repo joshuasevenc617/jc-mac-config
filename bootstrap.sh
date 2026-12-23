@@ -4,6 +4,7 @@ set -euo pipefail
 
 REPO_URL="${MAC_CONFIG_REPO:-https://github.com/joshuasevenc617/jc-mac-config}"
 DIR="$HOME/repos/jc-mac-config"
+CHOICES="$HOME/.config/jc-mac-config/apps"
 MARKER="$HOME/.local/state/jc-mac-config/bootstrap-started"
 NIX=/nix/var/nix/profiles/default/bin/nix
 BREW=/opt/homebrew/bin/brew
@@ -24,6 +25,18 @@ if [ ! -e "$MARKER" ] && [ "${ALLOW_EXISTING:-}" != 1 ]; then
     die "This Mac already has Homebrew software, and anything not listed here would be uninstalled. To go ahead, run again with ALLOW_EXISTING=1"
   fi
 fi
+# Ask before anything is installed. Git may not be here yet, so the menu comes from a plain download
+if [ -e "$CHOICES" ]; then
+  say "Using the apps chosen earlier on this Mac (to change them later: mac apps)"
+elif [ -d "$DIR/.git" ]; then
+  /bin/bash "$DIR/scripts/choose-apps.sh"
+else
+  menu=$(mktemp -d)
+  curl -fsSL "$REPO_URL/archive/HEAD.tar.gz" | tar -xz -C "$menu" --strip-components 1
+  /bin/bash "$menu/scripts/choose-apps.sh"
+  rm -rf "$menu"
+fi
+
 mkdir -p "$(dirname "$MARKER")"
 touch "$MARKER"
 
@@ -73,21 +86,23 @@ if [ ! -e "$identity" ] && { true </dev/tty; } 2>/dev/null; then
   git config --file "$identity" user.email "$email"
 fi
 
-if [ ! -d /Applications/Amphetamine.app ]; then
+has() { grep -qx "$1=yes" "$CHOICES"; }
+if has amphetamine && [ ! -d /Applications/Amphetamine.app ]; then
   open "macappstore://apps.apple.com/app/id937984704" || true
 fi
 
-cat <<'EOF'
-
-Done. What is left to do by hand:
-  1. Sign in to 1Password
-  2. Sign in to Chrome (extensions sync by themselves) and Firefox
-  3. Sign in to Tailscale and Word (one sign-in covers all of Office)
-  4. Get Amphetamine from the App Store page that just opened
-     (https://apps.apple.com/app/id937984704)
-  5. Open Rectangle, Thaw and Amphetamine once each and allow what they ask for
-  6. Open Ghostty, run: gh auth login, then: claude
-  7. Restart the Mac: the fn key switches input source only after that
-
-Use the mac command to manage this config later. Run it alone to see how.
-EOF
+echo
+echo "Done. What is left to do by hand:"
+step() { echo "  - $*"; }
+if has 1password; then step "Sign in to 1Password"; fi
+if has chrome; then step "Sign in to Chrome (extensions sync by themselves)"; fi
+if has firefox; then step "Sign in to Firefox"; fi
+if has tailscale; then step "Sign in to Tailscale"; fi
+if has office; then step "Sign in to Word (one sign-in covers all of Office)"; fi
+if has amphetamine; then step "Get Amphetamine from the App Store: https://apps.apple.com/app/id937984704"; fi
+if has rectangle; then step "Open Rectangle once and allow what it asks for"; fi
+if has thaw; then step "Open Thaw once and allow what it asks for"; fi
+step "Open Ghostty, run: gh auth login, then: claude"
+step "Restart the Mac: the fn key switches input source only after that"
+echo
+echo "Use the mac command to manage this config later. Run it alone to see how."
