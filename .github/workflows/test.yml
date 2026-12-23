@@ -37,6 +37,8 @@ jobs:
           zsh -lic 'whence mac gh nvim tmux lazygit rg fd fzf eza uv node claude z'
           tmux -L test new-session -d
           tmux -L test kill-server
+      - name: Quant Python packages
+        run: quant python -c 'import ib_async, jupyterlab, matplotlib, numpy, pandas, yfinance'
       - name: Neovim plugins match the lock files
         run: |
           cat > "$RUNNER_TEMP/plugins.py" <<'PY'
