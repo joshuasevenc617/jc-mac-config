@@ -37,6 +37,29 @@ jobs:
         run: ALLOW_EXISTING=1 /bin/bash "$HOME/repos/jc-mac-config/bootstrap.sh"
       - name: Second run
         run: /bin/bash "$HOME/repos/jc-mac-config/bootstrap.sh"
+      - name: Trial Neovim
+        run: |
+          export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH" NVIM_APPNAME=nvim-native
+          mkdir -p /tmp/nn && cd /tmp/nn
+          printf '#include <vector>\nint main() { std::vector<int> v{1}; return v.size(); }\n' > a.cpp
+          printf 'import os\n' > a.py
+          printf 'fn main() {}\n' > a.rs
+          cat > check.lua <<'LUA'
+          local bad = false
+          for file, server in pairs { ["a.cpp"] = "clangd", ["a.py"] = "basedpyright", ["a.rs"] = false } do
+            vim.cmd.edit(file)
+            local buf = vim.api.nvim_get_current_buf()
+            local colours = vim.treesitter.highlighter.active[buf] ~= nil
+            local attached = not server or vim.wait(20000, function() return #vim.lsp.get_clients { bufnr = buf, name = server } > 0 end)
+            vim.wait(3000)
+            print(file, "colours", colours, "server", attached, "problems", #vim.diagnostic.get(buf))
+            bad = bad or not (colours and attached)
+          end
+          print("messages:", vim.fn.execute "messages")
+          vim.cmd(bad and "cquit 1" or "qall!")
+          LUA
+          nvim --headless +qa
+          nvim --headless +'luafile check.lua'
       - name: Inspect
         if: always()
         run: |
