@@ -64,7 +64,7 @@ in
     ++ map cask (lib.concatMap (app: app.casks) chosen);
   };
 
-  # Amphetamine is only on the App Store, where installing by script hangs without a sign-in,
+  # Amphetamine and Xnip are only on the App Store, where installing by script hangs without a sign-in,
   # and QQ no longer allows scripted downloads, so there is only a reminder for these
   system.activationScripts.postActivation.text = lib.mkAfter (
     lib.concatMapStrings (app: ''
