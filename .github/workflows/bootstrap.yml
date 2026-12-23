@@ -48,10 +48,12 @@ jobs:
           expect eof
           exit [lindex [wait] 3]
           E
-          /usr/bin/expect /tmp/first.exp
+          /usr/bin/expect /tmp/first.exp | tee /tmp/first.log
+          test "${PIPESTATUS[0]}" = 0
+          grep "Get QQ from" /tmp/first.log; grep "Get Amphetamine from" /tmp/first.log
           cat ~/.config/jc-mac-config/apps
           brew list --cask
-          ls -d /Applications/WeChat.app /Applications/QQ.app /Applications/Rectangle.app
+          ls -d /Applications/WeChat.app /Applications/Rectangle.app
           grep -qx office=no ~/.config/jc-mac-config/apps
           ! ls -d "/Applications/Thaw.app"
       - name: Second run
