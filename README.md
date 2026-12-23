@@ -34,6 +34,7 @@ To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say w
 | `p10k.zsh` | Prompt style |
 | `system.nix` | Fonts, Touch ID for sudo, Nix itself |
 | `nvim/` | The official AstroNvim template; own settings are in `lua/plugins/joshua.lua` |
+| `nvim-native/` | Trial: Neovim on its built-in features, with the look and keys of AstroNvim. `nn` opens it, `nv` opens AstroNvim |
 
 ## Not in this repo
 

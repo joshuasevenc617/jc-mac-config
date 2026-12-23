@@ -27,6 +27,43 @@ let
 
   zoxideInit = pkgs.runCommand "zoxide-init.zsh" { } "${lib.getExe pkgs.zoxide} init zsh > $out";
 
+  # Syntax parsers for nvim-native, built here so that Neovim does not have to compile them
+  treesitter =
+    let
+      plugin = pkgs.vimPlugins.nvim-treesitter.withPlugins (p: [
+        p.bash
+        p.c
+        p.cmake
+        p.cpp
+        p.css
+        p.diff
+        p.gitcommit
+        p.html
+        p.javascript
+        p.json
+        p.lua
+        p.make
+        p.markdown
+        p.markdown_inline
+        p.nix
+        p.python
+        p.query
+        p.regex
+        p.rust
+        p.sql
+        p.toml
+        p.tsx
+        p.typescript
+        p.vim
+        p.vimdoc
+        p.yaml
+      ]);
+    in
+    pkgs.symlinkJoin {
+      name = "nvim-treesitter";
+      paths = [ plugin ] ++ plugin.dependencies;
+    };
+
   # The oh-my-zsh git aliases. The plugin runs git on every start to read its version, so fill that in at build time
   gitAliases = pkgs.runCommand "git-aliases.zsh" { } ''
     substitute ${pkgs.oh-my-zsh}/share/oh-my-zsh/plugins/git/git.plugin.zsh $out \
@@ -46,6 +83,15 @@ in
     pkgs.lazygit
     pkgs.uv
     pkgs.nodejs_24
+
+    # Language servers and formatters for nvim-native (C++ uses Apple's clangd)
+    pkgs.basedpyright
+    pkgs.lua-language-server
+    pkgs.nil
+    pkgs.nixfmt
+    pkgs.ruff
+    pkgs.vscode-langservers-extracted
+    pkgs.vtsls
   ];
 
   home.sessionVariables.EDITOR = "nvim";
@@ -96,6 +142,7 @@ in
       "..." = "cd ../..";
       "...." = "cd ../../..";
       nv = "nvim";
+      nn = "NVIM_APPNAME=nvim-native nvim"; # the new config, on trial next to AstroNvim
       vi = "nvim";
       vim = "nvim";
       lg = "lazygit";
@@ -188,6 +235,8 @@ in
 
   # Links straight to the repo, so edits apply at once and the plugin lock file stays in the repo
   xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink "${repo}/nvim";
+  xdg.configFile."nvim-native".source = config.lib.file.mkOutOfStoreSymlink "${repo}/nvim-native";
+  xdg.dataFile."nvim-native/site/pack/nix/start/nvim-treesitter".source = treesitter;
 
   # Version at first install, do not change
   home.stateVersion = "26.11";
