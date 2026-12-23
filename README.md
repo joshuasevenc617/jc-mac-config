@@ -20,7 +20,7 @@ If it fails part way, run it again. On a Mac that already has Homebrew software 
 | --- | --- |
 | `mac switch` | Apply the config and update apps |
 | `mac update` | Also update command line tools, then apply |
-| `mac apps` | Choose the apps, modules and default browser again, then apply. An unticked Homebrew app is uninstalled |
+| `mac apps` | Choose again which optional apps this Mac has, then apply |
 | `mac check` | Only check that it builds, change nothing |
 | `mac undo` | Go back to the previous version (not Homebrew apps) |
 | `quant lab` | Open JupyterLab in the current folder (needs the quant option) |
