@@ -58,10 +58,27 @@ let
         p.vimdoc
         p.yaml
       ]);
+      # Rules that JavaScript, TypeScript and HTML inherit; they have no parser, so they are not included by themselves
+      shared = pkgs.linkFarm "nvim-treesitter-shared" (
+        map
+          (name: {
+            name = "queries/${name}";
+            path = "${pkgs.vimPlugins.nvim-treesitter}/runtime/queries/${name}";
+          })
+          [
+            "ecma"
+            "html_tags"
+            "jsx"
+          ]
+      );
     in
     pkgs.symlinkJoin {
       name = "nvim-treesitter";
-      paths = [ plugin ] ++ plugin.dependencies;
+      paths = [
+        plugin
+        shared
+      ]
+      ++ plugin.dependencies;
     };
 
   # The oh-my-zsh git aliases. The plugin runs git on every start to read its version, so fill that in at build time
