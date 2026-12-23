@@ -119,7 +119,7 @@ function M.tabline()
   local room = vim.o.columns - left - 4
 
   -- With too many files to fit, keep the current one in view
-  local first, last, used = at, at, widths[at] or 0
+  local first, last, used = at, math.min(at, #cells), widths[at] or 0 -- no files on the start screen
   while true do
     local grew = false
     if last < #cells and used + widths[last + 1] < room then
