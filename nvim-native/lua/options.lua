@@ -1,7 +1,7 @@
 local opt = vim.opt
 
 vim.g.markdown_recommended_style = 0
-vim.g.loaded_netrwPlugin = 1 -- snacks opens folders instead
+vim.g.loaded_netrwPlugin = 1 -- the file tree opens folders instead
 
 opt.breakindent = true
 opt.clipboard = "unnamedplus" -- share the system clipboard
@@ -19,7 +19,6 @@ opt.smartcase = true
 opt.laststatus = 3 -- one status line for all windows
 opt.linebreak = true -- wrap between words
 opt.number = true
-opt.relativenumber = true
 opt.scrolloff = 4
 opt.shiftround = true
 opt.shiftwidth = 0 -- follow tabstop

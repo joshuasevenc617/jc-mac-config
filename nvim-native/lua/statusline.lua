@@ -115,7 +115,7 @@ function M.tabline()
   -- Leave the space above the file tree empty
   local left = 0
   local corner = vim.fn.win_getid(1)
-  if vim.bo[api.nvim_win_get_buf(corner)].filetype:find "^snacks_" then left = api.nvim_win_get_width(corner) + 1 end
+  if vim.bo[api.nvim_win_get_buf(corner)].filetype == "neo-tree" then left = api.nvim_win_get_width(corner) + 1 end
   local room = vim.o.columns - left - 4
 
   -- With too many files to fit, keep the current one in view

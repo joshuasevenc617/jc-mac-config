@@ -4,7 +4,7 @@ local function gh(repo) return "https://github.com/" .. repo end
 vim.pack.add({
   gh "Mofiqul/dracula.nvim",
   gh "nvim-mini/mini.icons",
-  gh "folke/snacks.nvim", -- file tree, search, start screen, terminal, notifications
+  gh "folke/snacks.nvim", -- search, start screen, terminal, notifications
   gh "folke/which-key.nvim", -- shows the keys after <Space>
   gh "lewis6991/gitsigns.nvim",
   gh "windwp/nvim-autopairs",
@@ -12,7 +12,15 @@ vim.pack.add({
   gh "neovim/nvim-lspconfig", -- only settings for the built-in LSP client
   gh "smart-splits-nvim/smart-splits.nvim", -- Ctrl-hjkl across Neovim and tmux
   gh "smart-splits-nvim/backend-tmux",
+  gh "MeanderingProgrammer/render-markdown.nvim", -- formatted Markdown right in the file
 }, { confirm = false })
+
+-- The file tree, installed here and loaded in tree.lua
+vim.pack.add({
+  { src = gh "nvim-neo-tree/neo-tree.nvim", version = "v3.x" },
+  gh "nvim-lua/plenary.nvim",
+  gh "MunifTanjim/nui.nvim",
+}, { confirm = false, load = function() end })
 
 require("dracula").setup {}
 vim.cmd.colorscheme "dracula"
@@ -42,16 +50,12 @@ require("snacks").setup {
     },
     sections = { { section = "header", padding = 2 }, { section = "keys", gap = 1 } },
   },
-  explorer = {},
   image = { enabled = false },
   indent = { animate = { enabled = false } },
   input = {},
   notifier = {},
   picker = {
     ui_select = true,
-    sources = {
-      explorer = { layout = { layout = { width = 30 }, hidden = { "input" }, auto_hide = { "input" } } }, -- press / to search
-    },
   },
   terminal = { win = { wo = { winbar = "" } } },
   words = {},
@@ -82,3 +86,19 @@ require("gitsigns").setup {
 require("nvim-autopairs").setup { map_cr = false } -- Enter is set in keymaps.lua
 require("guess-indent").setup {}
 require("smart-splits").setup { mux = { backend = "smart-splits-backend-tmux" } }
+
+-- Markdown: the line with the cursor shows the plain text
+local headings = {
+  { "#bd93f9", "#3e3a53" },
+  { "#ff79c6", "#48364c" },
+  { "#8be9fd", "#374754" },
+  { "#50fa7b", "#2e4940" },
+  { "#ffb86c", "#483f3e" },
+  { "#f1fa8c", "#464943" },
+}
+for level, colour in ipairs(headings) do
+  vim.api.nvim_set_hl(0, "RenderMarkdownH" .. level, { fg = colour[1], bold = true })
+  vim.api.nvim_set_hl(0, "RenderMarkdownH" .. level .. "Bg", { fg = colour[1], bg = colour[2], bold = true })
+end
+-- The sign column is for Git and problems
+require("render-markdown").setup { heading = { sign = false }, code = { sign = false } }
