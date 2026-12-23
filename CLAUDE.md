@@ -10,6 +10,7 @@
 - Run `mac check` after a change. Once it passes, ask the user to run `mac switch`, which needs their password.
 - Each Mac keeps its choice in `~/.config/jc-mac-config/apps`, outside this repo. An app missing from that file follows the default in the list, so after adding one, tell the user to run `mac apps`. Do not rename the ids.
 - An app removed from the list, or unticked with `mac apps`, is uninstalled at the next `mac switch`. Tell the user before removing one.
+- Python packages for the `quant` option are in `quant/pyproject.toml`, managed by uv, not Nix. After changing them run `uv lock` in `quant/` and commit `uv.lock` with it. The change applies the next time `quant` runs, without `mac switch`.
 - `nvim/` is linked straight to `~/.config/nvim`, so changes apply when neovim restarts. Commit `nvim/lazy-lock.json` with them.
 - `nvim-native/` is linked straight to `~/.config/nvim-native` in the same way. Commit `nvim-native/nvim-pack-lock.json` with it. Its language servers and syntax parsers come from `home.nix`, not from a plugin; clangd comes from Apple's command line tools. The file tree (neo-tree) and Markdown rendering are plugins at the user's request; otherwise prefer a built-in Neovim feature over a new plugin.
 - Xnip keeps its settings in a folder that macOS protects, so `scripts/xnip.sh` sets its shortcut in the global domain, which needs no permission. macOS privacy permissions cannot be granted by a script.

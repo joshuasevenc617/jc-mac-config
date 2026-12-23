@@ -101,6 +101,7 @@ if has tailscale; then step "Sign in to Tailscale"; fi
 if has office; then step "Sign in to Word (one sign-in covers all of Office)"; fi
 if has rectangle; then step "Open Rectangle once and allow what it asks for"; fi
 if has thaw; then step "Open Thaw once and allow what it asks for"; fi
+if has quant; then step "Sign in to Trader Workstation with the paper trading account and turn on its API (Settings > API)"; fi
 step "Open Ghostty, run: gh auth login, then: claude"
 step "Restart the Mac: the fn key switches input source only after that"
 echo

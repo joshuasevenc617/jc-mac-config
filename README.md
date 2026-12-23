@@ -23,6 +23,8 @@ If it fails part way, run it again. On a Mac that already has Homebrew software 
 | `mac apps` | Choose again which optional apps this Mac has, then apply |
 | `mac check` | Only check that it builds, change nothing |
 | `mac undo` | Go back to the previous version (not Homebrew apps) |
+| `quant lab` | Open JupyterLab in the current folder (needs the quant option) |
+| `quant python FILE.py` | Run a script in the quant Python environment |
 
 To add or remove software, open Claude Code in `~/repos/jc-mac-config` and say what you want.
 
@@ -39,6 +41,7 @@ Command line tools and Neovim plugins stay at the versions in the lock files. On
 | `home.nix` | Command line tools, zsh and Ghostty (fonts are switched here) |
 | `tmux.nix` | tmux |
 | `macos.nix` | Dock, Finder, trackpad, keyboard, display resolution and other macOS settings |
+| `quant/` | Python packages for the quant option and their pinned versions |
 | `p10k.zsh` | Prompt style |
 | `system.nix` | Fonts, Touch ID for sudo, Nix itself |
 | `nvim/` | The official AstroNvim template; own settings are in `lua/plugins/joshua.lua` |
