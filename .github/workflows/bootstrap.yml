@@ -39,9 +39,9 @@ jobs:
           set timeout 1500
           set env(ALLOW_EXISTING) 1
           spawn /bin/bash $env(HOME)/repos/jc-mac-config/bootstrap.sh
-          expect "WeChat" { sleep 1 }
-          # Office off, Thaw off (needs macOS 27), WeChat on; arrow keys and j both have to work
-          foreach key [list "\033\[B" "\033\[B" j j j " " j j " " j j " "] { send -- $key; sleep 0.2 }
+          expect "QQ" { sleep 1 }
+          # Office off, Thaw off (needs macOS 27), WeChat and QQ on; arrow keys and j both have to work
+          foreach key [list "\033\[B" "\033\[B" j j j " " j j " " j j " " j " "] { send -- $key; sleep 0.2 }
           send "\r"
           expect "Name: " { send "Test\r" }
           expect "Email: " { send "test@example.invalid\r" }
@@ -51,7 +51,7 @@ jobs:
           /usr/bin/expect /tmp/first.exp
           cat ~/.config/jc-mac-config/apps
           brew list --cask
-          ls -d /Applications/WeChat.app /Applications/Rectangle.app
+          ls -d /Applications/WeChat.app /Applications/QQ.app /Applications/Rectangle.app
           grep -qx office=no ~/.config/jc-mac-config/apps
           ! ls -d "/Applications/Thaw.app"
       - name: Second run
@@ -62,7 +62,7 @@ jobs:
           cat > /tmp/again.exp <<'E'
           set timeout 600
           spawn mac apps
-          expect "WeChat" { sleep 1 }
+          expect "QQ" { sleep 1 }
           foreach key [list j j j j j j " "] { send -- $key; sleep 0.2 }
           send "\r"
           expect eof
