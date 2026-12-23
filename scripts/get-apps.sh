@@ -49,3 +49,5 @@ while IFS='|' read -r id tick _ page app <&3; do
   echo "$app is missing. Get it from: $page"
   if [ "${OPEN_PAGES:-}" = 1 ]; then open "$page" || true; fi
 done 3< <(grep -v '^#' "$list")
+
+/bin/bash "$(dirname "$0")/xnip.sh"
