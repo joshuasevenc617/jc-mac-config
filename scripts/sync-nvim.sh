@@ -11,9 +11,14 @@ versions=$(cat "$repo/nvim/lazy-lock.json" "$repo/nvim-native/nvim-pack-lock.jso
 if [ "$versions" = "$(cat "$done_file" 2>/dev/null)" ]; then exit 0; fi
 
 echo "Updating the Neovim plugins"
-nvim --headless "+Lazy! restore" +qa
-NVIM_APPNAME=nvim-native nvim --headless \
-  "+lua vim.pack.update(nil, { target = 'lockfile', force = true })" +qa
-echo
 mkdir -p "$(dirname "$done_file")"
+log="$done_file.log" # thousands of lines, so show only the end, and only if it fails
+if ! {
+  nvim --headless "+Lazy! restore" +qa &&
+    NVIM_APPNAME=nvim-native nvim --headless \
+      "+lua vim.pack.update(nil, { target = 'lockfile', force = true })" +qa
+} >"$log" 2>&1; then
+  tail -n 20 "$log"
+  exit 1
+fi
 echo "$versions" > "$done_file"
