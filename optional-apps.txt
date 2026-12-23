@@ -14,3 +14,4 @@ xnip        | yes | Xnip (screenshots)                               | https://a
 discord     | no  | Discord                                          | discord
 wechat      | no  | WeChat                                           | wechat
 qq          | no  | QQ (installed by hand)                           | https://im.qq.com/index/#/macos | QQ
+quant       | no  | Quant trading (IBKR Trader Workstation, Python and Jupyter) | trader-workstation

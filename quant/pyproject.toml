@@ -1,0 +1,18 @@
+# Python packages for quant research. scripts/quant.sh runs everything in this environment.
+# After changing the list, run `uv lock` here and commit uv.lock with it.
+[project]
+name = "quant"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = [
+  "ib-async", # talks to Trader Workstation
+  "jupyterlab",
+  "matplotlib",
+  "numpy",
+  "pandas",
+  "yfinance", # free daily prices
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
