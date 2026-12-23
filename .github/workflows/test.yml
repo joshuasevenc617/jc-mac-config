@@ -23,8 +23,10 @@ jobs:
         run: |
           mkdir -p "$HOME/repos" "$HOME/.config/jc-mac-config"
           cp -R "$GITHUB_WORKSPACE" "$HOME/repos/jc-mac-config"
-          grep -v '^#' optional-apps.txt | cut -d'|' -f1 | tr -d ' ' | sed 's/$/=yes/; s/^thaw=yes/thaw=no/' \
-            | tee "$HOME/.config/jc-mac-config/apps"
+          . scripts/app-list.sh
+          read_apps personal
+          printf '%s=yes\n' "${ids[@]}" | sed 's/^thaw=yes/thaw=no/' | tee "$HOME/.config/jc-mac-config/apps"
+          grep -qx quant=yes "$HOME/.config/jc-mac-config/apps"
           echo "/etc/profiles/per-user/$USER/bin" >> "$GITHUB_PATH"
           echo "/run/current-system/sw/bin" >> "$GITHUB_PATH"
       - name: Install
