@@ -22,7 +22,23 @@ vim.pack.add({
   gh "MunifTanjim/nui.nvim",
 }, { confirm = false, load = function() end })
 
-require("dracula").setup {}
+-- Italics as in the Dracula specification and its official VS Code theme
+require("dracula").setup {
+  italic_comment = true,
+  overrides = function(colors)
+    local self = { fg = colors.purple, italic = true }
+    local parameter = { fg = colors.orange, italic = true }
+    return {
+      ["@variable.builtin"] = self, -- self, this, super
+      ["@lsp.type.selfParameter"] = self,
+      ["@lsp.type.clsParameter"] = self,
+      ["@variable.parameter"] = parameter,
+      ["@lsp.type.parameter"] = parameter,
+      ["@lsp.type.typeParameter"] = parameter,
+      ["@tag.attribute"] = { fg = colors.green, italic = true },
+    }
+  end,
+}
 vim.cmd.colorscheme "dracula"
 
 require("mini.icons").setup()

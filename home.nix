@@ -7,7 +7,7 @@
 }:
 let
   # Change only this line to switch fonts: "maple" or "jetbrains"
-  font = "maple";
+  font = "jetbrains";
 
   fonts = {
     maple = [ "Maple Mono NF CN" ];
