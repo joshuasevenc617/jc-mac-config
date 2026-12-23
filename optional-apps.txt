@@ -1,0 +1,12 @@
+# The apps offered in the menu. Ghostty and Claude Code are always installed (apps.nix).
+# id | ticked at first | name in the menu | Homebrew casks
+chrome      | yes | Google Chrome                                    | google-chrome
+firefox     | yes | Firefox                                          | firefox
+1password   | yes | 1Password                                        | 1password
+tailscale   | yes | Tailscale                                        | tailscale-app
+claude      | yes | Claude desktop app                               | claude
+office      | yes | Microsoft Office (Word, Excel, PowerPoint, Outlook) | microsoft-word microsoft-excel microsoft-powerpoint microsoft-outlook
+rectangle   | yes | Rectangle (window snapping)                      | rectangle
+thaw        | yes | Thaw (folds menu bar icons)                      | thaw
+amphetamine | yes | Amphetamine (keeps the Mac awake, installed by hand) |
+wechat      | no  | WeChat                                           | wechat

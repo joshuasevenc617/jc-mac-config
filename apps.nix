@@ -1,10 +1,44 @@
 # GUI apps (installed with Homebrew) and Firefox extensions
-{ lib, ... }:
+{
+  config,
+  lib,
+  username,
+  ...
+}:
 let
-  # These Office packages skip Microsoft's own updater, so `mac switch` and `mac update` keep them current
-  office = name: {
+  # The apps in optional-apps.txt that this Mac should have. The menu (scripts/choose-apps.sh)
+  # saves the choice on each Mac, outside this repo; until then the defaults in the list apply.
+  choicesFile = "${config.users.users.${username}.home}/.config/jc-mac-config/apps";
+  choices = lib.optionals (builtins.pathExists choicesFile) (
+    lib.splitString "\n" (builtins.readFile choicesFile)
+  );
+  parse =
+    line:
+    let
+      fields = map lib.trim (lib.splitString "|" line);
+      id = lib.elemAt fields 0;
+    in
+    {
+      inherit id;
+      casks = lib.filter (name: name != "") (lib.splitString " " (lib.elemAt fields 3));
+      wanted =
+        if lib.elem "${id}=yes" choices then
+          true
+        else if lib.elem "${id}=no" choices then
+          false
+        else
+          lib.elemAt fields 1 == "yes";
+    };
+  isApp = line: line != "" && !lib.hasPrefix "#" line;
+  chosen = lib.filter (app: app.wanted) (
+    map parse (lib.filter isApp (lib.splitString "\n" (builtins.readFile ./optional-apps.txt)))
+  );
+  has = id: lib.any (app: app.id == id) chosen;
+
+  # The Office packages skip Microsoft's own updater, so `mac switch` and `mac update` keep them current
+  cask = name: {
     inherit name;
-    greedy = true;
+    greedy = lib.hasPrefix "microsoft-" name;
   };
   firefoxExtension = id: {
     installation_mode = "normal_installed"; # installed automatically, can be disabled in Firefox
@@ -21,29 +55,21 @@ in
       cleanup = "uninstall";
     };
     casks = [
-      "google-chrome"
-      "firefox"
-      "1password"
       "ghostty"
-      "tailscale-app"
-      "claude"
       "claude-code"
-      "rectangle" # window snapping
-      "thaw" # folds menu bar icons, needs macOS 27
-      (office "microsoft-word")
-      (office "microsoft-excel")
-      (office "microsoft-powerpoint")
-      (office "microsoft-outlook")
-    ];
+    ]
+    ++ map cask (lib.concatMap (app: app.casks) chosen);
   };
 
   # Amphetamine is only on the App Store, and installing from there by script hangs
   # without a sign-in, so this only gives a reminder
-  system.activationScripts.postActivation.text = lib.mkAfter ''
-    if [ ! -d /Applications/Amphetamine.app ]; then
-      echo >&2 "Amphetamine is missing. Get it from the App Store: https://apps.apple.com/app/id937984704"
-    fi
-  '';
+  system.activationScripts.postActivation.text = lib.mkIf (has "amphetamine") (
+    lib.mkAfter ''
+      if [ ! -d /Applications/Amphetamine.app ]; then
+        echo >&2 "Amphetamine is missing. Get it from the App Store: https://apps.apple.com/app/id937984704"
+      fi
+    ''
+  );
 
   system.defaults.CustomUserPreferences."com.knollsoft.Rectangle" = {
     launchOnLogin = true;
@@ -54,10 +80,11 @@ in
   system.defaults.CustomSystemPreferences."/Library/Preferences/org.mozilla.firefox" = {
     EnterprisePoliciesEnabled = true;
     ExtensionSettings = {
-      # 1Password
-      "{d634138d-c276-4fc8-924b-40a0ea21d284}" = firefoxExtension "1password-x-password-manager";
       # Multi-Account Containers
       "@testpilot-containers" = firefoxExtension "multi-account-containers";
+    }
+    // lib.optionalAttrs (has "1password") {
+      "{d634138d-c276-4fc8-924b-40a0ea21d284}" = firefoxExtension "1password-x-password-manager";
     };
   };
 }
