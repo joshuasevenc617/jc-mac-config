@@ -10,3 +10,4 @@ rectangle   | yes | Rectangle (window snapping)                      | rectangle
 thaw        | yes | Thaw (folds menu bar icons)                      | thaw
 amphetamine | yes | Amphetamine (keeps the Mac awake, installed by hand) |
 wechat      | no  | WeChat                                           | wechat
+qq          | no  | QQ                                               | qq
