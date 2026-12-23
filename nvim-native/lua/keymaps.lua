@@ -5,6 +5,7 @@ end
 local tabs = require "statusline"
 local splits = require "smart-splits"
 local pick = Snacks.picker
+local tree = require "tree"
 
 -- Basics
 map("i", "jk", "<Esc>", "Leave insert mode")
@@ -47,17 +48,8 @@ for lhs, dir in pairs { Left = "left", Down = "down", Up = "up", Right = "right"
 end
 
 -- File tree
-map("n", "<Leader>e", function() Snacks.explorer() end, "Toggle Explorer")
-map("n", "<Leader>o", function()
-  local tree = pick.get({ source = "explorer" })[1]
-  if not tree then
-    Snacks.explorer()
-  elseif tree:is_focused() then
-    vim.cmd.wincmd "p"
-  else
-    tree:focus()
-  end
-end, "Toggle Explorer Focus")
+map("n", "<Leader>e", tree.toggle, "Toggle Explorer")
+map("n", "<Leader>o", tree.focus, "Toggle Explorer Focus")
 
 -- Find
 map("n", "<Leader>ff", function() pick.files() end, "Find files")
@@ -169,6 +161,7 @@ map("n", "<Leader>xl", "<Cmd>lopen<CR>", "Location List")
 local toggle = Snacks.toggle
 toggle.option("wrap", { name = "wrap" }):map "<Leader>uw"
 toggle.option("spell", { name = "spellcheck" }):map "<Leader>us"
+toggle({ name = "Markdown formatting", get = function() return require("render-markdown").get() end, set = function(on) require("render-markdown").set(on) end }):map "<Leader>um"
 toggle.option("relativenumber", { name = "relative numbers" }):map "<Leader>un"
 toggle.option("background", { off = "light", on = "dark", name = "dark background" }):map "<Leader>ub"
 toggle.diagnostics():map "<Leader>ud"

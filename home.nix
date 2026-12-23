@@ -76,6 +76,7 @@ in
   home.packages = [
     mac
     pkgs.gh # not programs.gh: it makes config.yml read-only, and gh auth login then fails
+    pkgs.mas # App Store, used by scripts/get-apps.sh
     pkgs.neovim
     pkgs.tree-sitter # AstroNvim compiles syntax parsers with it
     pkgs.ripgrep

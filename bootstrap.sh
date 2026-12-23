@@ -86,6 +86,9 @@ if [ ! -e "$identity" ] && { true </dev/tty; } 2>/dev/null; then
   git config --file "$identity" user.email "$email"
 fi
 
+say "Installing the apps that are not in Homebrew"
+OPEN_PAGES=1 /bin/bash "$DIR/scripts/get-apps.sh" || true
+
 has() { grep -qx "$1=yes" "$CHOICES"; }
 
 echo
@@ -96,14 +99,6 @@ if has chrome; then step "Sign in to Chrome (extensions sync by themselves)"; fi
 if has firefox; then step "Sign in to Firefox"; fi
 if has tailscale; then step "Sign in to Tailscale"; fi
 if has office; then step "Sign in to Word (one sign-in covers all of Office)"; fi
-# Apps that cannot be installed by a script: open their download pages
-while IFS='|' read -r id _ _ page app; do
-  id="${id// /}" page="${page// /}" app="${app# }"
-  if [ -n "$app" ] && has "$id" && [ ! -d "/Applications/$app.app" ]; then
-    step "Get $app from the page that just opened: $page"
-    open "${page/#https:\/\/apps.apple.com/macappstore://apps.apple.com}" || true
-  fi
-done < <(grep -v '^#' "$DIR/optional-apps.txt")
 if has rectangle; then step "Open Rectangle once and allow what it asks for"; fi
 if has thaw; then step "Open Thaw once and allow what it asks for"; fi
 step "Open Ghostty, run: gh auth login, then: claude"

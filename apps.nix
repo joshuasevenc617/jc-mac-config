@@ -17,13 +17,12 @@ let
     let
       fields = map lib.trim (lib.splitString "|" line);
       id = lib.elemAt fields 0;
-      byHand = lib.length fields > 4;
     in
     {
       inherit id;
-      casks = lib.optionals (!byHand) (lib.splitString " " (lib.elemAt fields 3));
-      page = lib.elemAt fields 3;
-      app = if byHand then lib.elemAt fields 4 else null;
+      casks =
+        lib.optionals (lib.length fields == 4) # scripts/get-apps.sh handles the others
+          (lib.splitString " " (lib.elemAt fields 3));
       wanted =
         if lib.elem "${id}=yes" choices then
           true
@@ -63,16 +62,6 @@ in
     ]
     ++ map cask (lib.concatMap (app: app.casks) chosen);
   };
-
-  # Amphetamine is only on the App Store, where installing by script hangs without a sign-in,
-  # and QQ no longer allows scripted downloads, so there is only a reminder for these
-  system.activationScripts.postActivation.text = lib.mkAfter (
-    lib.concatMapStrings (app: ''
-      if [ ! -d "/Applications/${app.app}.app" ]; then
-        echo >&2 "${app.app} is missing. Get it from ${app.page}"
-      fi
-    '') (lib.filter (app: app.app != null) chosen)
-  );
 
   system.defaults.CustomUserPreferences."com.knollsoft.Rectangle" = {
     launchOnLogin = true;
